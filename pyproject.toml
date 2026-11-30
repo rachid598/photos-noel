@@ -1,0 +1,44 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "photostudio-ecole"
+version = "1.0.0"
+description = "Retouche automatique et hors ligne de portraits scolaires (fond vert, détourage IA, export)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26",
+    "opencv-python-headless>=4.9",
+    "Pillow>=10.3",
+    "onnxruntime>=1.17",
+    "PySide6-Essentials>=6.6",
+    "pi-heif>=0.18",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5", "pyinstaller>=6.6"]
+
+[project.gui-scripts]
+photostudio-ecole = "photostudio.app:main"
+
+[tool.setuptools.packages.find]
+include = ["photostudio*"]
+
+[tool.setuptools.package-data]
+photostudio = ["resources/**/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = ["slow: tests longs (lots volumineux)", "gui: tests de l'interface (Qt hors écran)"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501", "B008", "UP007", "B905"]

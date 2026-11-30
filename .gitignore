@@ -1,0 +1,43 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Build
+build/
+dist/
+*.spec.bak
+packaging/output/
+
+# Modèles téléchargés (récupérés par scripts/fetch_models.py)
+models/*.onnx
+
+# Données privées : JAMAIS de photos réelles dans le dépôt
+*.psproj
+projets/
+photos/
+exports/
+cache/
+*.jpg
+*.jpeg
+*.JPG
+*.JPEG
+*.heic
+*.HEIC
+*.tif
+*.tiff
+*.webp
+*.png
+!photostudio/resources/**/*.png
+benchmark_results/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
