@@ -23,6 +23,7 @@ LOOKS = {
     "festive": "Festif",
     "premium": "Studio premium",
     "bright": "Lumineux",
+    "reference": "D'après une photo de référence",
 }
 
 
@@ -57,6 +58,8 @@ class PresetParams:
     vignette: float = 0.0
     look: str = "none"
     look_strength: float = 1.0
+    # signature statistique d'une photo de référence (look = "reference")
+    style_ref: dict = field(default_factory=dict)
     # Harmonisation de séance (0 = chaque photo indépendante, 1 = identiques)
     harmonize: float = 0.6
 
@@ -69,6 +72,9 @@ class PresetParams:
         names = {f.name: f.type for f in fields(cls)}
         for k, v in (d or {}).items():
             if k not in names:
+                continue
+            if k == "style_ref":
+                out.style_ref = dict(v) if isinstance(v, dict) else {}
                 continue
             if k == "look":
                 out.look = v if v in LOOKS else "none"

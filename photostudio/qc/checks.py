@@ -24,8 +24,8 @@ ISSUE_LABELS = {
 }
 
 # Seuils (calibrés sur des images de test synthétiques floutées)
-BLUR_FACE_THRESHOLD = 0.02
-BLUR_GLOBAL_THRESHOLD = 0.004
+BLUR_FACE_THRESHOLD = 0.06  # P3M (portraits réels) : nets p10 = 0,082 ; flous p90 = 0,047
+BLUR_GLOBAL_THRESHOLD = 0.012  # sans visage détecté (P3M : flous p50 = 0,008)
 
 
 @dataclass
@@ -46,10 +46,12 @@ def check_prepared(an: Analysis, faces: list, width: int, height: int,
             issues.append(Issue("flou", "Le visage semble flou (mise au point ou bougé)."))
     elif an.sharpness < BLUR_GLOBAL_THRESHOLD:
         issues.append(Issue("flou", "L'image semble floue."))
-    if abs(an.exposure_ev) >= 1.4:
+    if an.p995 < 0.4:  # P3M : normales p10 = 0,70 ; sous-exposées de 1,5 à 1,9 IL p90 = 0,30
+        issues.append(Issue("exposition", "Photo très sous-exposée à l'origine : vérifiez le résultat (bruit, couleurs)."))
+    elif abs(an.exposure_ev) >= 1.4:
         sens = "sous-exposée" if an.exposure_ev > 0 else "surexposée"
         issues.append(Issue("exposition", f"Photo très {sens} à l'origine : vérifiez le résultat."))
-    if an.clip_high > 0.03:
+    if an.clip_high > 0.08:  # P3M : surexposées 95 % ; photos normales (fonds blancs) 12 %
         issues.append(Issue("exposition", "Zones brûlées (blanc pur) importantes sur le sujet."))
     if an.face_luma is not None and an.face_luma > 0.75:
         issues.append(Issue("exposition", "Le visage est très clair (risque de peau brûlée)."))
@@ -70,6 +72,28 @@ def check_crop(flags: list[str]) -> list[Issue]:
         out.append(Issue("cadrage", "Cadrage demandé impossible : la photo d'origine est trop serrée.", "info"))
     if "group" in flags:
         out.append(Issue("cadrage", "Photo de groupe : cadrage élargi pour garder tout le monde.", "info"))
+    return out
+
+
+# Seuils calibrés sur 160 portraits réels P3M-500-NP (docs/rapport-qualite-v1.1.md) :
+# rappel 85 % des détourages ratés (IoU < 0,95) pour ≈ 5 % de fausses alertes.
+DISAGREEMENT_THRESHOLD = 0.025
+MUSH_THRESHOLD = 0.03
+CHROMA_AI_THRESHOLD = 0.06
+
+
+def check_matte_reliability(prep) -> list[Issue]:
+    """Contrôle de fiabilité du détourage à partir des indicateurs de préparation."""
+    out = []
+    if prep is None or prep.method not in ("ai", "hybrid"):
+        return out
+    if (prep.matte_disagreement or 0) > DISAGREEMENT_THRESHOLD:
+        out.append(Issue("detourage", "Détourage incertain : l'IA hésite sur la silhouette (vérifiez le masque)."))
+    elif (prep.matte_mush or 0) > MUSH_THRESHOLD:
+        out.append(Issue("detourage", "Détourage incertain : zones semi-transparentes inhabituelles."))
+    if prep.chroma_ai_disagreement is not None and prep.chroma_ai_disagreement > CHROMA_AI_THRESHOLD:
+        out.append(Issue("detourage", "Le fond vert et l'IA ne s'accordent pas (vêtement de la couleur du fond, "
+                                      "objet, reflet ?) : vérifiez le masque."))
     return out
 
 

@@ -48,6 +48,8 @@ def cpu_count() -> int:
 def recommended_workers(megapixels: float = 24.0, export: bool = False) -> int:
     """Nombre de traitements simultanés selon les cœurs et la mémoire libre."""
     cores = cpu_count()
-    per_job = (megapixels * 1e6 * 4 * 3 * (11 if export else 1)) + 250e6
+    # mesuré (v1.1) : ≈ 55 octets par pixel au pic pour un export pleine
+    # résolution (1,33 Go pour 24 Mpx), marge comprise : 60 o/px
+    per_job = (megapixels * 1e6 * (60 if export else 12)) + 250e6
     by_mem = int(max(1, (available_memory() * 0.7) // per_job))
     return int(max(1, min(cores - 1 if cores > 2 else cores, by_mem, 6)))

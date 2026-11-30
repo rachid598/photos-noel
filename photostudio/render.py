@@ -114,6 +114,10 @@ class Prepared:
     matte_path: str | None = None  # matte IA (PNG 8 bits, résolution d'inférence)
     alpha_path: str | None = None  # alpha de référence (PNG, PREP_SIZE)
     method: str = "none"
+    # indicateurs de fiabilité du détourage (contrôle qualité)
+    matte_disagreement: float = 0.0  # désaccord entre deux passes IA (image / miroir)
+    matte_mush: float = 0.0  # zones semi-transparentes épaisses (indécision)
+    chroma_ai_disagreement: float | None = None  # hybride : désaccord fond vert / IA
 
     def to_dict(self) -> dict:
         return dict(self.__dict__)
@@ -168,8 +172,9 @@ def prepare(path: str | Path, cache_dir: str | Path, photo_id: str, settings: Re
     method = resolve_method(msets, screen, ai_ok)
     matte_path = None
     ai_matte = None
+    quality = {}
     if method in ("ai", "hybrid"):
-        ai_matte = ai.modnet_matte(rgb)
+        ai_matte, quality = ai.modnet_matte_tta(rgb)
         mp = cache_dir / "mattes" / f"{photo_id}.png"
         _save_gray(mp, ai_matte)
         matte_path = str(mp)
@@ -177,6 +182,10 @@ def prepare(path: str | Path, cache_dir: str | Path, photo_id: str, settings: Re
     if method != "none":
         res = compute_alpha(rgb, msets, ai_matte, (edits.strokes if edits else None), ai_ok=ai_ok)
         alpha = res.alpha
+        if method == "hybrid" and ai_matte is not None:
+            ca = chroma.chroma_alpha(rgb, screen.kind or "green", msets.tolerance, msets.protect_clothes)
+            quality["chroma_ai_disagreement"] = ai.disagreement(ca, cv2.resize(
+                ai_matte, (rgb.shape[1], rgb.shape[0]), interpolation=cv2.INTER_LINEAR))
     alpha_path = None
     if alpha is not None:
         ap = cache_dir / "alphas" / f"{photo_id}.png"
@@ -187,7 +196,7 @@ def prepare(path: str | Path, cache_dir: str | Path, photo_id: str, settings: Re
     an = analyze(rgb, alpha, faces)
     return Prepared(analysis=an.to_dict(), faces=faces, screen=screen.kind,
                     screen_confidence=float(screen.confidence), width=int(W), height=int(H),
-                    matte_path=matte_path, alpha_path=alpha_path, method=method)
+                    matte_path=matte_path, alpha_path=alpha_path, method=method, **quality)
 
 
 @dataclass
@@ -336,6 +345,8 @@ def render(path: str | Path, prepared: Prepared, settings: RenderSettings, edits
         subject = develop(subject_src, params)
         if cache:
             cache.put("develop", k_dev, subject)
+    if cache is None:  # export : libère les intermédiaires au plus tôt
+        st = subject_src = None
 
     # --- Fond (rendu pour le cadre final, prolongé dans la marge)
     transparent = spec.kind == "transparent"
@@ -345,6 +356,9 @@ def render(path: str | Path, prepared: Prepared, settings: RenderSettings, edits
         px0, py0 = cx0 - rx0, cy0 - ry0
         bg = cv2.copyMakeBorder(bg, py0, rh - ch - py0, px0, rw - cw - px0, cv2.BORDER_REFLECT)
         out = composite(subject, alpha, bg[:rh, :rw], bs)
+        bg = None
+        if cache is None:
+            subject = None
         finish_alpha = alpha
     else:
         out = subject

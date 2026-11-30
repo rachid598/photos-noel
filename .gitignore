@@ -46,3 +46,6 @@ Thumbs.db
 # Icônes générées par scripts/make_icons.py
 packaging/icon.ico
 packaging/icon.icns
+
+# Données de test locales non redistribuables
+testbank/_local/

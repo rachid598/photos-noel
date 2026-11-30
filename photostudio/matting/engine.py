@@ -216,12 +216,15 @@ def compute_alpha(rgb_lin: np.ndarray, settings: MattingSettings, ai_matte: np.n
 
 def estimate_foreground(rgb_lin: np.ndarray, alpha: np.ndarray) -> np.ndarray:
     """Estimation simple de la couleur du sujet sur les bords semi-transparents
-    (retire la contamination de l'ancien fond, évite les halos)."""
+    (retire la contamination de l'ancien fond, évite les halos). Par canal."""
     H, W = alpha.shape
     r = max(1.5, max(H, W) * 0.003)
     a2 = alpha * alpha
-    num = gaussian(rgb_lin * a2[..., None], r)
-    den = gaussian(a2, r)[..., None]
-    fg = num / np.maximum(den, 1e-4)
-    w = np.clip((0.95 - alpha) / 0.6, 0, 1)[..., None]
-    return (rgb_lin * (1 - w) + fg * w).astype(np.float32)
+    den = np.maximum(gaussian(a2, r), 1e-4)
+    w = np.clip((0.95 - alpha) / 0.6, 0, 1)
+    out = np.empty_like(rgb_lin)
+    for c in range(3):
+        ch = rgb_lin[..., c]
+        fg = gaussian(ch * a2, r) / den
+        out[..., c] = ch * (1 - w) + fg * w
+    return out

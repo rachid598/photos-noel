@@ -116,34 +116,55 @@ def chroma_alpha(rgb_lin: np.ndarray, kind: str, tolerance: float = 0.5,
     plate = _fill_plate(k_small, bg_conf, sigma=max(ws) * 0.03)
     plate = np.maximum(plate, ref * 0.5)
     plate_full = resize(plate, W, H)
-    # 2) alpha progressif
+    # 2) alpha progressif (calculs en place : mémoire bornée)
     t = float(np.clip(tolerance, 0, 1))
     lo, hi = 0.12 + 0.08 * (1 - t), 0.62 + 0.18 * (1 - t)
-    ratio = k_full / plate_full
-    alpha = 1.0 - np.clip((ratio - lo) / (hi - lo), 0, 1)
+    alpha = k_full / plate_full
+    del k_full, plate_full
+    alpha -= np.float32(lo)
+    alpha /= np.float32(hi - lo)
+    np.clip(alpha, 0, 1, out=alpha)
+    np.subtract(np.float32(1.0), alpha, out=alpha)
     # 2b) détails fins (mèches de cheveux sombres) : la mesure normalisée les
     #     confond avec une ombre du fond. Une mesure différentielle (linéaire
     #     vis-à-vis du mélange) est utilisée là où l'image est texturée près du
     #     sujet ; les ombres portées, lisses, ne sont pas concernées.
     kc, other = _key_channels(rgb_lin, kind)
-    d_full = np.maximum(kc - other, 0).astype(np.float32)
+    d_full = kc - other
+    del other
+    np.maximum(d_full, 0, out=d_full)
     d_small = resize(d_full, *ws)
     dplate = _fill_plate(d_small, bg_conf, sigma=max(ws) * 0.03)
     dref = float(np.percentile(d_small[bg_conf > 0.5], 60)) if (bg_conf > 0.5).any() else 0.2
     dplate_full = resize(np.maximum(dplate, dref * 0.3), W, H)
-    dratio = d_full / dplate_full
-    a_diff = 1.0 - np.clip((dratio - 0.03) / 0.9, 0, 1)  # quasi linéaire (mélange)
+    a_diff = d_full / dplate_full  # quasi linéaire vis-à-vis du mélange
+    a_diff -= np.float32(0.03)
+    a_diff /= np.float32(0.9)
+    np.clip(a_diff, 0, 1, out=a_diff)
+    np.subtract(np.float32(1.0), a_diff, out=a_diff)
     S = max(H, W)
-    hp = np.abs(d_full - gaussian(d_full, S * 0.004)) / dplate_full
-    tex = np.clip((gaussian(hp, S * 0.004) - 0.03) / 0.06, 0, 1)
+    hp = gaussian(d_full, S * 0.004)
+    np.subtract(d_full, hp, out=hp)
+    np.abs(hp, out=hp)
+    hp /= dplate_full
+    del d_full, dplate_full
+    tex = gaussian(hp, S * 0.004)
+    del hp
+    tex -= np.float32(0.03)
+    tex /= np.float32(0.06)
+    np.clip(tex, 0, 1, out=tex)
     a_s = resize(alpha, *ws)
     kn = max(3, int(max(ws) * 0.04)) | 1
     near = cv2.dilate((a_s > 0.5).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kn, kn)))
-    near = resize(gaussian(near.astype(np.float32), kn / 6), W, H)
-    wdet = tex * near
-    alpha = alpha * (1 - wdet) + np.maximum(alpha, a_diff) * wdet
+    tex *= resize(gaussian(near.astype(np.float32), kn / 6), W, H)  # tex devient le poids des détails
+    np.maximum(alpha, a_diff, out=a_diff)
+    a_diff -= alpha
+    a_diff *= tex
+    alpha += a_diff
+    del a_diff, tex
     # pixels très sombres : la mesure est peu fiable -> sujet
-    dark = max3(rgb_lin) < 0.004
+    mx = max3(rgb_lin)
+    dark = mx < 0.004
     alpha[dark] = np.maximum(alpha[dark], 0.8)
     # 3) protection des vêtements de couleur proche du fond
     if protect_subject:
@@ -157,12 +178,13 @@ def chroma_alpha(rgb_lin: np.ndarray, kind: str, tolerance: float = 0.5,
             lratio = resize(lum_small / np.maximum(lplate, 1e-4), W, H)
             prot = np.clip((0.26 - lratio) / 0.08, 0, 1)
             prot = gaussian(prot, max(H, W) * 0.002)
-            alpha = np.maximum(alpha, prot * (max3(rgb_lin) > 0.004))
+            alpha = np.maximum(alpha, prot * ~dark)
         # b) zones enclavées dans le sujet qui ne ressemblent pas au fond
         alpha = _protect_enclosed(alpha, rgb_lin, k_small, plate, lum_small, ws, kind)
     # 4) nettoyage : petites taches isolées dans le fond, petits trous dans le sujet
+    del mx, dark
     alpha = _cleanup(alpha)
-    return alpha.astype(np.float32)
+    return alpha.astype(np.float32, copy=False)
 
 
 def _protect_enclosed(alpha, rgb_lin, k_small, plate, lum_small, ws, kind):
@@ -230,23 +252,29 @@ def despill(rgb_lin: np.ndarray, alpha: np.ndarray, kind: str, strength: float =
     - plein effet sur la bordure (cheveux, contours) ;
     - effet réduit à l'intérieur du sujet, nul sur les couleurs franchement
       vertes (un pull vert reste vert).
+    Traitement par bandes de lignes (mémoire bornée).
     """
     if strength <= 0:
         return rgb_lin
     ch = 2 if kind == "blue" else 1
     o1, o2 = [c for c in (0, 1, 2) if c != ch]
-    out = rgb_lin.copy()
-    k = rgb_lin[..., ch]
-    limit = np.maximum(rgb_lin[..., o1], rgb_lin[..., o2]) * 0.55 + (rgb_lin[..., o1] + rgb_lin[..., o2]) * 0.225
-    spill = np.maximum(k - limit, 0)
-    ratio = spill / np.maximum(k, 1e-4)
-    inner_w = np.clip((0.4 - ratio) / 0.25, 0, 1)  # forte dominante = vrai objet coloré
     edge = np.clip((1.0 - alpha) * 4, 0, 1)
-    edge = np.maximum(edge, np.clip(1 - gaussian(alpha, max(alpha.shape) * 0.004) * 1.0, 0, 1) * 2)
-    w = np.clip(np.maximum(edge, inner_w * 0.85), 0, 1) * strength
-    removed = spill * w
-    out[..., ch] = k - removed
-    # compensation partielle de luminance (évite des contours assombris)
-    comp = removed * (0.7152 if ch == 1 else 0.0722) * 0.6
-    out += comp[..., None]
+    np.maximum(edge, np.clip(1 - gaussian(alpha, max(alpha.shape) * 0.004), 0, 1) * 2, out=edge)
+    out = np.empty_like(rgb_lin)
+    H, W = alpha.shape
+    rows = max(1, (1 << 20) // max(1, W))
+    lum_k = (0.7152 if ch == 1 else 0.0722) * 0.6
+    for r in range(0, H, rows):
+        sl = slice(r, r + rows)
+        x = rgb_lin[sl]
+        k = x[..., ch]
+        limit = np.maximum(x[..., o1], x[..., o2]) * 0.55 + (x[..., o1] + x[..., o2]) * 0.225
+        spill = np.maximum(k - limit, 0)
+        inner_w = np.clip((0.4 - spill / np.maximum(k, 1e-4)) / 0.25, 0, 1)  # forte dominante = vrai objet coloré
+        removed = spill * (np.clip(np.maximum(edge[sl], inner_w * 0.85), 0, 1) * strength)
+        o = x.copy()
+        o[..., ch] = k - removed
+        # compensation partielle de luminance (évite des contours assombris)
+        o += (removed * lum_k)[..., None]
+        out[sl] = o
     return out

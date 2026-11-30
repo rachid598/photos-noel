@@ -204,18 +204,25 @@ def load_image(path: str | Path, max_size: int | None = None) -> LoadedImage:
             rgb = srgb_to_linear(np.ascontiguousarray(arr))
     if rgb is None:
         img = open_pil(path, max_size=max_size)
-        arr = np.asarray(img, dtype=np.float32) / 255.0
-        if arr.shape[2] == 4:
-            alpha = np.ascontiguousarray(arr[..., 3])
-            arr = arr[..., :3]
-        rgb = srgb_to_linear(np.ascontiguousarray(arr))
-    if not np.all(np.isfinite(rgb)):
+        arr8 = np.asarray(img)
+        del img
+        if arr8.shape[2] == 4:
+            alpha = arr8[..., 3].astype(np.float32) / 255.0
+            arr8 = arr8[..., :3]
+        rgb = srgb_to_linear(np.ascontiguousarray(arr8))  # table de correspondance 8 bits
+        del arr8
+    if rgb.dtype != np.uint8 and not _finite(rgb):
         raise ImageLoadError(f"Données d'image invalides : {path.name}")
     h, w = rgb.shape[:2]
     if alpha is not None and float(alpha.min()) > 0.999:
         alpha = None
     return LoadedImage(rgb=rgb, original_size=(w, h), exif=exif, dpi=dpi, alpha=alpha,
                        info={"format": fmt, "orientation": orientation})
+
+
+def _finite(a: np.ndarray) -> bool:
+    step = max(1, (1 << 20) // max(1, a.shape[1]))
+    return all(np.isfinite(a[r:r + step]).all() for r in range(0, a.shape[0], step))
 
 
 def _bits_per_sample(img: Image.Image) -> int:

@@ -66,6 +66,7 @@ def bg_icon(spec: BackgroundSpec, w: int = 64, h: int = 80) -> QIcon:
 
 class SettingsPanel(QWidget):
     addPhotos = Signal()
+    loadDemo = Signal()
     addFolder = Signal(bool)
     processRequested = Signal()
     exportRequested = Signal()
@@ -82,6 +83,7 @@ class SettingsPanel(QWidget):
     savePreset = Signal()
     importPreset = Signal()
     exportPreset = Signal()
+    copyStyle = Signal()
     validatePhoto = Signal()
     brushSizeChanged = Signal(float)
 
@@ -130,6 +132,11 @@ class SettingsPanel(QWidget):
         row.addWidget(b2)
         v.addLayout(row)
         v.addWidget(self.recursive)
+        self.demo_btn = QPushButton("Charger les photos de démonstration")
+        self.demo_btn.setToolTip("Ajoute quelques portraits libres de droits (dont des photos sur fond vert)\n"
+                                 "pour découvrir l'application sans utiliser de photos d'élèves.")
+        self.demo_btn.clicked.connect(self.loadDemo)
+        v.addWidget(self.demo_btn)
         self.count_label = muted("Aucune photo.")
         v.addWidget(self.count_label)
 
@@ -310,6 +317,11 @@ class SettingsPanel(QWidget):
             b.clicked.connect(sig)
             row.addWidget(b)
         v.addLayout(row)
+        cs = QPushButton("Copier le style d'une photo de référence…")
+        cs.setToolTip("Analyse les tons et l'ambiance colorée d'une photo choisie et les applique au lot,\n"
+                      "de façon mesurée (peau protégée, aucune déformation).")
+        cs.clicked.connect(self.copyStyle)
+        v.addWidget(cs)
         v.addStretch(1)
         return w
 
@@ -507,6 +519,10 @@ class SettingsPanel(QWidget):
         self._load_preset_params(s.preset)
         self._loading = False
         self.set_photo(None)
+
+    def reload_preset_params(self) -> None:
+        if self.project:
+            self._load_preset_params(self.project.settings.preset)
 
     def _load_preset_params(self, pp: PresetParams) -> None:
         old = self._loading

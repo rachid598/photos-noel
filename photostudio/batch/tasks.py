@@ -51,6 +51,8 @@ def task_finalize(photo_id: str, path: str, cache_dir: str, settings_d: dict, pr
     issues = checks.check_prepared(an, prep.faces, prep.width, prep.height)
     issues += checks.check_crop(res.crop.flags)
     issues += checks.check_matte(_load_gray(prep.alpha_path), res.method, prep.faces)
+    if res.method in ("ai", "hybrid"):
+        issues += checks.check_matte_reliability(prep)
     if settings.spec().kind not in ("original", "transparent"):
         issues += checks.check_residue(res.rgb, res.alpha, prep.screen if res.method in ("chroma", "hybrid") else None)
     if export_d:

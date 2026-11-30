@@ -247,6 +247,8 @@ def render_background(spec: BackgroundSpec, w: int, h: int, zoom: float = 1.0,
             _BG_CACHE.move_to_end(key)
             return hit
     out = _render_background(spec, w, h, zoom, offset)
+    if w * h > 4_000_000:  # export pleine résolution : pas de cache (mémoire)
+        return out
     out.setflags(write=False)  # partagé entre threads : lecture seule
     with _LOCK:
         _BG_CACHE[key] = out

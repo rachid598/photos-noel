@@ -66,8 +66,11 @@ def harmonize_subject(subject: np.ndarray, alpha: np.ndarray, bg: np.ndarray, am
     rgb0 = oklab_to_linear(mean_s[None, None, :])[0, 0]
     rgb1 = oklab_to_linear(target[None, None, :])[0, 0]
     gain = (np.maximum(rgb1, 1e-4) / np.maximum(rgb0, 1e-4)).astype(np.float32)
-    k = (1.0 - 0.75 * skin_map(subject, max_side=512))[..., None]
-    return (subject * (1 + (gain[None, None, :] - 1) * k)).astype(np.float32)
+    k = 1.0 - 0.75 * skin_map(subject, max_side=512)
+    out = subject.copy()
+    for c in range(3):
+        out[..., c] *= 1 + (float(gain[c]) - 1) * k
+    return out
 
 
 def soft_shadow(bg: np.ndarray, alpha: np.ndarray, strength: float) -> np.ndarray:
@@ -78,27 +81,40 @@ def soft_shadow(bg: np.ndarray, alpha: np.ndarray, strength: float) -> np.ndarra
     dx, dy = int(S * 0.012), int(S * 0.018)
     sh = np.zeros_like(alpha)
     sh[dy:, dx:] = alpha[: H - dy, : W - dx]
-    sh = gaussian(sh, S * 0.02)
-    return bg * (1.0 - 0.45 * strength * sh)[..., None]
+    g = 1.0 - 0.45 * strength * gaussian(sh, S * 0.02)
+    out = bg if bg.flags.writeable else bg.copy()
+    for c in range(3):
+        out[..., c] *= g
+    return out
 
 
 def light_wrap(subject: np.ndarray, alpha: np.ndarray, bg: np.ndarray, amount: float) -> np.ndarray:
-    """La lumière du fond « enveloppe » légèrement les bords du sujet (intégration naturelle)."""
+    """La lumière du fond « enveloppe » légèrement les bords du sujet (intégration
+    naturelle). Calcul canal par canal, en place (mémoire)."""
     if amount <= 0:
         return subject
     H, W = alpha.shape
     r = max(1.5, max(H, W) * 0.006)
     inv = 1.0 - alpha
     blur_inv = gaussian(inv, r)
-    wrap_col = gaussian(bg * inv[..., None], r) / np.maximum(blur_inv, 1e-4)[..., None]
-    m = np.clip(blur_inv * alpha * 2.0, 0, 1) * amount * 0.6
-    return subject * (1 - m[..., None]) + wrap_col * m[..., None]
+    m = np.clip(blur_inv * alpha * 2.0, 0, 1) * (amount * 0.6)
+    np.maximum(blur_inv, 1e-4, out=blur_inv)
+    out = subject if subject.flags.writeable else subject.copy()
+    for c in range(3):
+        wc = gaussian(bg[..., c] * inv, r) / blur_inv
+        out[..., c] = out[..., c] * (1 - m) + wc * m
+    return out
 
 
 def composite(subject: np.ndarray, alpha: np.ndarray, bg: np.ndarray, settings: BackgroundSettings) -> np.ndarray:
+    """Le résultat est écrit dans une copie du sujet (le sujet d'origine est conservé)."""
     bg = prepare_background(bg, settings)
     bg = soft_shadow(bg, alpha, settings.shadow)
     subj = harmonize_subject(subject, alpha, bg, settings.harmonize)
+    if subj is subject:
+        subj = subject.copy()
     subj = light_wrap(subj, alpha, bg, settings.light_wrap)
-    a = alpha[..., None]
-    return (subj * a + bg * (1 - a)).astype(np.float32)
+    inv = 1.0 - alpha
+    for c in range(3):
+        subj[..., c] = subj[..., c] * alpha + bg[..., c] * inv
+    return subj

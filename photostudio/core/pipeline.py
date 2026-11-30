@@ -16,22 +16,25 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass, field
 
+import cv2
 import numpy as np
 
 from ..presets.model import PresetParams
 from .analysis import Analysis
 from .color import (
+    BLOCK_PIXELS,
     LUMA,
     kelvin_to_rgb_gains,
     linear_to_oklab,
     linear_to_srgb,
     oklab_to_linear,
-    skin_map,
+    skin_likelihood,
     smoothstep,
     tint_to_rgb_gains,
 )
 from .detail import clamp_local, denoise_lab, microcontrast, sharpen, vignette
-from .tone import apply_tone, build_tone_lut, local_tone, reconstruct_clipped
+from .filters import resize_max
+from .tone import apply_tone, build_tone_lut, local_tone_gain, reconstruct_clipped
 
 
 @dataclass
@@ -117,6 +120,7 @@ class DevelopParams:
     vignette: float = 0.0
     look: str = "none"
     look_strength: float = 0.0
+    style_ref: dict | None = None
 
 
 def resolve_params(pp: PresetParams, an: Analysis, intensity: float = 1.0,
@@ -185,20 +189,24 @@ def resolve_params(pp: PresetParams, an: Analysis, intensity: float = 1.0,
     d.vignette = float(pp.vignette * k)
     d.look = pp.look
     d.look_strength = float(pp.look_strength * k)
+    d.style_ref = pp.style_ref or None
     return d
 
 
-def develop(rgb: np.ndarray, p: DevelopParams) -> np.ndarray:
-    """Corrections photographiques du sujet / de l'image (étapes 1 à 7)."""
-    out = rgb * np.asarray(p.wb_gains, np.float32) * np.float32(2.0 ** p.exposure_ev)
+def _band_pointwise(rgb: np.ndarray, gains: np.ndarray, tone_gain: np.ndarray | None, lut: np.ndarray,
+                    p: DevelopParams) -> np.ndarray:
+    """Étapes pixel à pixel 1 à 5 (balance, exposition, hautes lumières,
+    tonalité locale déjà calculée, courbe) pour une bande de lignes."""
+    out = rgb * gains
     out = reconstruct_clipped(out, rgb)
-    out = local_tone(out, p.shadows, p.highlights)
-    lut = build_tone_lut(p.contrast, p.midtones, p.black, p.white, p.fade)
-    out = apply_tone(out, lut)
+    if tone_gain is not None:
+        out *= tone_gain[..., None]
+    return apply_tone(out, lut)
 
-    lab = linear_to_oklab(out)
-    skin = skin_map(out) * p.skin_protect
-    del out
+
+def _color(lab: np.ndarray, skin: np.ndarray, p: DevelopParams) -> np.ndarray:
+    """Étape 6 en Oklab (modifie ``lab`` en place) : vibrance, saturation,
+    protection des tons chair, plafond doux de chroma."""
     a, b = lab[..., 1], lab[..., 2]
     c = np.hypot(a, b)
     f = np.ones_like(c)
@@ -216,14 +224,51 @@ def develop(rgb: np.ndarray, p: DevelopParams) -> np.ndarray:
     scale = np.where(c > 1e-6, c2 / np.maximum(c, 1e-6), 1.0).astype(np.float32)
     lab[..., 1] = a * scale
     lab[..., 2] = b * scale
+    return lab
+
+
+def develop(rgb: np.ndarray, p: DevelopParams) -> np.ndarray:
+    """Corrections photographiques du sujet / de l'image (étapes 1 à 7).
+
+    Économe en mémoire : les cartes à variation lente (tonalité locale, peau)
+    sont calculées sur une version réduite, puis les étapes pixel à pixel sont
+    fusionnées et appliquées par bandes de lignes dans un seul tableau de sortie.
+    """
+    h, w = rgb.shape[:2]
+    gains = (np.asarray(p.wb_gains, np.float32) * np.float32(2.0 ** p.exposure_ev)).astype(np.float32)
+    lut = build_tone_lut(p.contrast, p.midtones, p.black, p.white, p.fade)
+    # --- cartes basse résolution
+    small = resize_max(rgb, 1024)
+    tone_small = local_tone_gain(reconstruct_clipped(small * gains, small), p.shadows, p.highlights)
+    skin_src = _band_pointwise(small, gains, tone_small, lut, p)
+    skin_small = skin_likelihood(skin_src) * p.skin_protect
+    tone_full = None if tone_small is None else cv2.resize(tone_small, (w, h), interpolation=cv2.INTER_LINEAR)
+    skin_full = cv2.resize(skin_small, (w, h), interpolation=cv2.INTER_LINEAR)
+    del small, skin_src, tone_small, skin_small
+    # --- bandes : étapes 1 à 6
+    lab = np.empty((h, w, 3), np.float32)
+    rows = max(1, BLOCK_PIXELS // max(1, w))
+    for r in range(0, h, rows):
+        sl = slice(r, r + rows)
+        out = _band_pointwise(rgb[sl], gains, None if tone_full is None else tone_full[sl], lut, p)
+        lab[sl] = _color(linear_to_oklab(out), skin_full[sl], p)
+    del tone_full, skin_full
+    # --- étape 7 : réduction du bruit (voisinage) puis retour en linéaire, en place
     lab = denoise_lab(lab, p.denoise, p.chroma_denoise, p.noise_sigma)
-    return np.clip(oklab_to_linear(lab), 0.0, None).astype(np.float32)
+    for r in range(0, h, rows):
+        sl = slice(r, r + rows)
+        lab[sl] = np.maximum(oklab_to_linear(lab[sl]), 0.0)
+    return lab
 
 
-def apply_look(rgb: np.ndarray, look: str, strength: float) -> np.ndarray:
+def apply_look(rgb: np.ndarray, look: str, strength: float, style_ref: dict | None = None) -> np.ndarray:
     """Styles globaux, appliqués après la composition (fond compris)."""
     if look == "none" or strength <= 0:
         return rgb
+    if look == "reference":
+        from .style_ref import apply_style
+
+        return apply_style(rgb, style_ref or {}, strength)
     s = float(np.clip(strength, 0, 1))
     if look == "bw":
         # mélange de canaux type « filtre rouge léger » : peau lumineuse et douce
@@ -264,24 +309,30 @@ def finish(rgb: np.ndarray, p: DevelopParams, subject_alpha: np.ndarray | None =
     """Finition : style, microcontraste, netteté (sur le sujet), vignettage.
 
     ``detail_scale`` < 1 pour les prévisualisations réduites (rayon adapté).
+    Travaille en place autant que possible (mémoire).
     """
-    out = apply_look(rgb, p.look, p.look_strength)
+    out = apply_look(rgb, p.look, p.look_strength, p.style_ref)
     if p.microcontrast > 0 or p.sharpen > 0:
-        lab = linear_to_oklab(out)
-        L = lab[..., 0]
-        w = None
-        if subject_alpha is not None:
-            w = np.clip(subject_alpha * 1.2, 0, 1).astype(np.float32)
-        skin = skin_map(out)
-        L0 = L
-        L = microcontrast(L, p.microcontrast, (1 - 0.6 * skin) if w is None else w * (1 - 0.6 * skin))
-        h, wd = L.shape
+        h, wd = out.shape[:2]
+        rows = max(1, BLOCK_PIXELS // max(1, wd))
+        lab = out if out is not rgb else np.empty_like(out)
+        skin = cv2.resize(skin_likelihood(resize_max(out, 900)), (wd, h), interpolation=cv2.INTER_LINEAR)
+        for r in range(0, h, rows):
+            lab[r:r + rows] = linear_to_oklab(out[r:r + rows])
+        L0 = lab[..., 0].copy()
+        wgt = (1 - 0.6 * skin) if subject_alpha is None else np.clip(subject_alpha * 1.2, 0, 1) * (1 - 0.6 * skin)
+        L = microcontrast(L0, p.microcontrast, wgt)
         radius = max(0.5, 1.0 * max(h, wd) / 3000.0 * max(detail_scale, 0.4))
-        sw = (1 - 0.35 * skin) if w is None else w * (1 - 0.35 * skin)
-        L = sharpen(L, p.sharpen * 0.9, radius, p.noise_sigma, sw)
+        wgt = (1 - 0.35 * skin) if subject_alpha is None else np.clip(subject_alpha * 1.2, 0, 1) * (1 - 0.35 * skin)
+        del skin
+        L = sharpen(L, p.sharpen * 0.9, radius, p.noise_sigma, wgt)
+        del wgt
         # anti-halo global : le résultat reste dans l'enveloppe locale de l'original
-        L = clamp_local(L, L0, radius)
-        lab[..., 0] = L
-        out = np.clip(oklab_to_linear(lab), 0, None).astype(np.float32)
-    out = vignette(out, p.vignette)
-    return out
+        lab[..., 0] = clamp_local(L, L0, radius)
+        del L, L0
+        for r in range(0, h, rows):
+            lab[r:r + rows] = np.maximum(oklab_to_linear(lab[r:r + rows]), 0.0)
+        out = lab
+    if out is rgb and p.vignette > 0:  # ne jamais modifier l'image d'entrée (cache d'aperçu)
+        out = rgb.copy()
+    return vignette(out, p.vignette)

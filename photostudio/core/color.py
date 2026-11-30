@@ -14,16 +14,56 @@ import numpy as np
 LUMA = np.array([0.2126, 0.7152, 0.0722], dtype=np.float32)
 
 
+# Les grandes images sont traitées par bandes de lignes : les temporaires de
+# NumPy restent petits (mémoire maximale bornée, important sur 8 Go de RAM).
+BLOCK_PIXELS = 1 << 20
+
+
+def blockwise(func, x: np.ndarray, out_channels: int | None = None) -> np.ndarray:
+    """Applique une fonction *pixel à pixel* par bandes de lignes."""
+    if x.ndim < 2 or x.shape[0] * (x.shape[1] if x.ndim > 1 else 1) <= BLOCK_PIXELS:
+        return func(x)
+    rows = max(1, BLOCK_PIXELS // max(1, x.shape[1]))
+    first = func(x[:rows])
+    out = np.empty((x.shape[0],) + first.shape[1:], dtype=first.dtype)
+    out[:rows] = first
+    for r in range(rows, x.shape[0], rows):
+        out[r:r + rows] = func(x[r:r + rows])
+    return out
+
+
+def _s2l(x):
+    a = np.maximum(np.asarray(x, dtype=np.float32), 0.0)
+    lo = a * np.float32(1 / 12.92)
+    hi = np.power((a + np.float32(0.055)) / np.float32(1.055), np.float32(2.4))
+    return np.where(a <= 0.04045, lo, hi).astype(np.float32, copy=False)
+
+
+def _l2s(x):
+    a = np.maximum(np.asarray(x, dtype=np.float32), 0.0)
+    lo = a * np.float32(12.92)
+    hi = np.float32(1.055) * np.power(a, np.float32(1 / 2.4)) - np.float32(0.055)
+    return np.where(a <= 0.0031308, lo, hi).astype(np.float32, copy=False)
+
+
+_LUT8 = _s2l(np.arange(256, dtype=np.float32) / 255.0)
+_LUT16: np.ndarray | None = None
+
+
 def srgb_to_linear(x: np.ndarray) -> np.ndarray:
-    x = np.asarray(x, dtype=np.float32)
-    a = np.clip(x, 0.0, None)
-    return np.where(a <= 0.04045, a / 12.92, ((a + 0.055) / 1.055) ** 2.4).astype(np.float32)
+    x = np.asarray(x)
+    if x.dtype == np.uint8:  # table de correspondance : rapide et sans temporaire
+        return _LUT8[x]
+    if x.dtype == np.uint16:
+        global _LUT16
+        if _LUT16 is None:
+            _LUT16 = _s2l(np.arange(65536, dtype=np.float32) / 65535.0)
+        return _LUT16[x]
+    return blockwise(_s2l, x)
 
 
 def linear_to_srgb(x: np.ndarray) -> np.ndarray:
-    x = np.asarray(x, dtype=np.float32)
-    a = np.clip(x, 0.0, None)
-    return np.where(a <= 0.0031308, a * 12.92, 1.055 * np.power(a, 1.0 / 2.4) - 0.055).astype(np.float32)
+    return blockwise(_l2s, np.asarray(x))
 
 
 def max3(rgb: np.ndarray) -> np.ndarray:
@@ -60,14 +100,24 @@ _M1_INV = np.linalg.inv(_M1).astype(np.float32)
 _M2_INV = np.linalg.inv(_M2).astype(np.float32)
 
 
-def linear_to_oklab(rgb: np.ndarray) -> np.ndarray:
+def _to_oklab(rgb):
     lms = _mat3(np.maximum(rgb, 0.0), _M1)
-    return _mat3(np.cbrt(lms), _M2)
+    np.cbrt(lms, out=lms)
+    return _mat3(lms, _M2)
+
+
+def _from_oklab(lab):
+    lms_ = _mat3(lab, _M2_INV)
+    lms_ *= lms_ * lms_
+    return _mat3(lms_, _M1_INV)
+
+
+def linear_to_oklab(rgb: np.ndarray) -> np.ndarray:
+    return blockwise(_to_oklab, rgb)
 
 
 def oklab_to_linear(lab: np.ndarray) -> np.ndarray:
-    lms_ = _mat3(lab, _M2_INV)
-    return _mat3(lms_ * lms_ * lms_, _M1_INV)
+    return blockwise(_from_oklab, lab)
 
 
 def oklab_chroma_hue(lab: np.ndarray) -> tuple[np.ndarray, np.ndarray]:

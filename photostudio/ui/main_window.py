@@ -224,6 +224,7 @@ class MainWindow(QMainWindow):
         self.panel = SettingsPanel(self.presets, self.backgrounds)
         p = self.panel
         p.addPhotos.connect(self.add_photos)
+        p.loadDemo.connect(self.load_demo)
         p.addFolder.connect(self.add_folder)
         p.processRequested.connect(self.process)
         p.exportRequested.connect(self.export)
@@ -240,6 +241,7 @@ class MainWindow(QMainWindow):
         p.savePreset.connect(self.save_preset)
         p.importPreset.connect(self.import_preset)
         p.exportPreset.connect(self.export_preset)
+        p.copyStyle.connect(self.copy_style)
         p.validatePhoto.connect(self.validate_selected)
         p.brushSizeChanged.connect(lambda v: setattr(self.viewer, "brush", v))
 
@@ -282,6 +284,7 @@ class MainWindow(QMainWindow):
         m.addAction(self.a_add)
         m.addAction(self._act("Importer un dossier…", "folder", lambda: self.add_folder(False)))
         m.addAction(self._act("Importer un dossier et ses sous-dossiers…", "folder", lambda: self.add_folder(True)))
+        m.addAction(self._act("Charger les photos de démonstration", "add_photo", self.load_demo))
         m.addSeparator()
         m.addAction(self.a_export)
         m.addAction(self._act("Planches d'impression…", "sheet", self.sheets))
@@ -396,6 +399,18 @@ class MainWindow(QMainWindow):
         if files:
             self.prefs["last_dir"] = str(Path(files[0]).parent)
             self._import(files, False)
+
+    def load_demo(self):
+        """Copie les photos de démonstration (libres de droits) puis les importe."""
+        from ..demo import install_demo_photos
+
+        try:
+            folder = install_demo_photos()
+        except Exception as exc:
+            QMessageBox.warning(self, "Photos de démonstration", f"Impossible de charger les photos : {exc}")
+            return
+        self._import([str(folder)], False)
+        self.status_label.setText("Photos de démonstration chargées (crédits : menu Aide → À propos).")
 
     def add_folder(self, recursive: bool = False):
         d = QFileDialog.getExistingDirectory(self, "Importer un dossier", self.prefs.get("last_dir", str(Path.home())))
@@ -640,6 +655,26 @@ class MainWindow(QMainWindow):
             return
         self.panel.fill_presets()
         self.status_label.setText(f"Style « {p.name} » importé.")
+
+    def copy_style(self):
+        f, _ = QFileDialog.getOpenFileName(self, "Photo de référence", self.prefs.get("last_dir", str(Path.home())),
+                                           "Images (*.jpg *.jpeg *.png *.tif *.tiff *.webp *.heic)")
+        if not f:
+            return
+        from ..core.imageio import load_image
+        from ..core.style_ref import style_signature
+
+        try:
+            sig = style_signature(load_image(f, max_size=1024).rgb)
+        except Exception as exc:
+            QMessageBox.warning(self, "Photo de référence", str(exc))
+            return
+        pp = self.project.settings.preset
+        pp.look, pp.style_ref, pp.look_strength = "reference", sig, 0.8
+        self.panel.reload_preset_params()
+        self.mark_dirty()
+        self.schedule_preview(0)
+        self.status_label.setText("Style de référence appliqué. Enregistrez-le dans l'onglet Style pour le réutiliser.")
 
     def export_preset(self):
         p = self.presets.get(self.project.preset_id)

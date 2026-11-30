@@ -112,29 +112,30 @@ def reconstruct_clipped(rgb: np.ndarray, src: np.ndarray, thr: float = 0.95) -> 
     return rgb * (1 - w) + lum * w
 
 
-def local_tone(rgb: np.ndarray, shadows: float, highlights: float,
-               radius_frac: float = 0.03) -> np.ndarray:
-    """Éclaircit les ombres / assombrit les hautes lumières localement.
-
-    Couche de base = filtre guidé sur log2(L) (préservation des contours, donc
-    pas de halo marqué). Les amplitudes sont volontairement modérées : pas de
-    rendu « HDR ».
+def local_tone_gain(rgb: np.ndarray, shadows: float, highlights: float,
+                    radius_frac: float = 0.03) -> np.ndarray | None:
+    """Carte de gain (2D) éclaircissant les ombres / assombrissant les hautes
+    lumières localement. Couche de base = filtre guidé sur log2(L) (préserve
+    les contours : pas de halo marqué). Amplitudes modérées : pas d'effet HDR.
+    ``rgb`` peut être une version réduite de l'image : la carte est lisse.
     """
     if abs(shadows) < 1e-3 and abs(highlights) < 1e-3:
-        return rgb
-    h, w = rgb.shape[:2]
+        return None
     lum = np.maximum(max3(rgb) * 0.5 + (rgb @ np.array([0.2126, 0.7152, 0.0722], np.float32)) * 0.5, 1e-5)
-    logl = np.log2(lum)
-    # calcul à résolution réduite (rapide, mémoire limitée)
-    s = max(1, int(max(h, w) / 1024))
-    small = resize(logl, max(1, w // s), max(1, h // s)) if s > 1 else logl
-    r = max(2, int(radius_frac * max(small.shape)))
-    base = guided_filter_gray(small, small, r, eps=0.35, subsample=2)
-    if s > 1:
-        base = resize(base, w, h)
+    logl = np.log2(lum).astype(np.float32)
+    r = max(2, int(radius_frac * max(logl.shape)))
+    base = guided_filter_gray(logl, logl, r, eps=0.35, subsample=2)
     # base en IL ; gris moyen ≈ -2.5 IL
     sh_w = np.clip((-3.0 - base) / 4.0 + 0.5, 0, 1) ** 1.5  # poids zones sombres
     hl_w = np.clip((base + 1.6) / 1.6, 0, 1) ** 1.5  # poids zones claires
     delta = 1.2 * shadows * sh_w - 1.0 * highlights * hl_w
-    gain = np.exp2(delta).astype(np.float32)
-    return rgb * gain[..., None]
+    return np.exp2(delta).astype(np.float32)
+
+
+def local_tone(rgb: np.ndarray, shadows: float, highlights: float, radius_frac: float = 0.03) -> np.ndarray:
+    h, w = rgb.shape[:2]
+    small = resize(rgb, max(1, w // max(1, int(max(h, w) / 1024))), max(1, h // max(1, int(max(h, w) / 1024))))
+    g = local_tone_gain(small, shadows, highlights, radius_frac)
+    if g is None:
+        return rgb
+    return rgb * resize(g, w, h)[..., None]
