@@ -10,8 +10,15 @@ from PIL import Image
 from ..core.analysis import Analysis
 from ..core.pipeline import SessionStats
 from ..crop.framing import print_pixel_size
-from ..export.exporter import (ExportSettings, build_name, encode_image, ensure_not_source, to_uint8,
-                               unique_path, write_atomic)
+from ..export.exporter import (
+    ExportSettings,
+    build_name,
+    encode_image,
+    ensure_not_source,
+    to_uint8,
+    unique_path,
+    write_atomic,
+)
 from ..qc import checks
 from ..render import PhotoEdits, Prepared, RenderSettings, _load_gray, prepare, render
 

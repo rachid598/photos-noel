@@ -34,6 +34,7 @@ cache/
 *.webp
 *.png
 !photostudio/resources/**/*.png
+!docs/*.png
 benchmark_results/
 
 # OS / IDE
@@ -41,3 +42,7 @@ benchmark_results/
 Thumbs.db
 .idea/
 .vscode/
+
+# Icônes générées par scripts/make_icons.py
+packaging/icon.ico
+packaging/icon.icns

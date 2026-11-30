@@ -118,3 +118,15 @@ def skin_likelihood(rgb_lin: np.ndarray, lab: np.ndarray | None = None) -> np.nd
 def smoothstep(e0: float, e1: float, x: np.ndarray) -> np.ndarray:
     t = np.clip((x - e0) / (e1 - e0 + 1e-12), 0.0, 1.0)
     return t * t * (3.0 - 2.0 * t)
+
+
+def skin_map(rgb_lin: np.ndarray, lab: np.ndarray | None = None, max_side: int = 900) -> np.ndarray:
+    """Probabilité de peau, calculée à résolution réduite puis agrandie
+    (la protection des tons chair n'a pas besoin d'une précision au pixel)."""
+    h, w = rgb_lin.shape[:2]
+    s = max_side / max(h, w)
+    if s >= 1.0:
+        return skin_likelihood(rgb_lin, lab)
+    size = (max(1, round(w * s)), max(1, round(h * s)))
+    small = cv2.resize(rgb_lin, size, interpolation=cv2.INTER_AREA)
+    return cv2.resize(skin_likelihood(small), (w, h), interpolation=cv2.INTER_LINEAR)

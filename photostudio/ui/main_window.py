@@ -8,14 +8,27 @@ from pathlib import Path
 
 from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QAction, QActionGroup, QKeySequence
-from PySide6.QtWidgets import (QApplication, QComboBox, QFileDialog, QHBoxLayout, QInputDialog, QLabel,
-                               QMainWindow, QMessageBox, QProgressBar, QSplitter, QToolBar, QToolButton,
-                               QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QFileDialog,
+    QHBoxLayout,
+    QInputDialog,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QProgressBar,
+    QSplitter,
+    QToolBar,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from .. import __version__
 from ..background.library import BackgroundLibrary
-from ..core.pipeline import SessionStats
 from ..core.imageio import SUPPORTED_EXTENSIONS
+from ..core.pipeline import SessionStats
 from ..matting import ai
 from ..matting.chroma import screen_from_color
 from ..matting.engine import Stroke
@@ -25,7 +38,7 @@ from ..render import PhotoEdits
 from ..utils.paths import backgrounds_dir, presets_dir, resource_path, settings_path
 from ..utils.system import recommended_workers
 from .dialogs import AboutDialog, ExportDialog, SheetsDialog
-from .gallery import PhotoFilterModel, PhotoListModel, GalleryView, ROLE_ITEM
+from .gallery import ROLE_ITEM, GalleryView, PhotoFilterModel, PhotoListModel
 from .icons import app_icon, icon
 from .panels import SettingsPanel
 from .theme import apply_theme, colors

@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass
 
 import numpy as np
 
-from ..core.color import linear_to_oklab, oklab_to_linear, skin_likelihood
+from ..core.color import linear_to_oklab, oklab_to_linear, skin_map
 from ..core.filters import gaussian, resize
 
 
@@ -45,28 +45,29 @@ def prepare_background(bg: np.ndarray, settings: BackgroundSettings) -> np.ndarr
 def harmonize_subject(subject: np.ndarray, alpha: np.ndarray, bg: np.ndarray, amount: float) -> np.ndarray:
     """Rapproche légèrement la tonalité de couleur du sujet de celle du fond.
 
-    Effet volontairement faible et réduit sur la peau (pas de modification de
-    la carnation).
+    Effet volontairement faible, appliqué comme un gain RGB global, et réduit
+    sur la peau (pas de modification de la carnation).
     """
     if amount <= 0:
         return subject
     small_s = resize(subject, 128, 128)
     small_a = resize(alpha, 128, 128)
     small_b = resize(bg, 128, 128)
-    ls = linear_to_oklab(small_s)
-    lb = linear_to_oklab(small_b)
     w = small_a > 0.8
     if w.sum() < 20:
         return subject
-    s_ab = ls[w][:, 1:].mean(axis=0)
+    ls = linear_to_oklab(small_s)
+    lb = linear_to_oklab(small_b)
+    mean_s = ls[w].mean(axis=0)
     b_ab = lb[..., 1:].reshape(-1, 2).mean(axis=0)
-    shift = (b_ab - s_ab) * 0.12 * amount
-    shift = np.clip(shift, -0.012, 0.012)
-    lab = linear_to_oklab(subject)
-    skin = skin_likelihood(subject, lab)
-    k = (1.0 - 0.75 * skin)[..., None]
-    lab[..., 1:] += shift[None, None, :] * k
-    return np.clip(oklab_to_linear(lab), 0, None).astype(np.float32)
+    shift = np.clip((b_ab - mean_s[1:]) * 0.12 * amount, -0.012, 0.012)
+    target = mean_s.copy()
+    target[1:] += shift
+    rgb0 = oklab_to_linear(mean_s[None, None, :])[0, 0]
+    rgb1 = oklab_to_linear(target[None, None, :])[0, 0]
+    gain = (np.maximum(rgb1, 1e-4) / np.maximum(rgb0, 1e-4)).astype(np.float32)
+    k = (1.0 - 0.75 * skin_map(subject, max_side=512))[..., None]
+    return (subject * (1 + (gain[None, None, :] - 1) * k)).astype(np.float32)
 
 
 def soft_shadow(bg: np.ndarray, alpha: np.ndarray, strength: float) -> np.ndarray:

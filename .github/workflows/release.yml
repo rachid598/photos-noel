@@ -1,0 +1,92 @@
+name: Compilation et publication
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Publier une version GitHub (brouillon)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+env:
+  PYTHON_VERSION: "3.12"
+  PYTHONUTF8: "1"
+
+jobs:
+  windows:
+    name: Windows x64 (portable + installateur)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          architecture: x64
+      - run: pip install -r requirements-dev.txt
+      - name: Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Compilation
+        shell: pwsh
+        run: ./scripts/build_windows.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: |
+            dist/*.zip
+            dist/*Installation.exe
+          if-no-files-found: error
+
+  macos:
+    name: macOS ${{ matrix.label }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-14
+            label: Apple Silicon
+            artifact: macos-apple-silicon
+          - runner: macos-15-intel
+            label: Intel
+            artifact: macos-intel
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+      - run: pip install -r requirements-dev.txt
+      - name: Compilation
+        run: bash scripts/build_macos.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  release:
+    name: Publication GitHub Releases
+    needs: [windows, macos]
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.publish
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artefacts
+          merge-multiple: true
+      - name: Sommes de contrôle
+        run: cd artefacts && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Création de la version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then TAG="v$(python3 -c 'import photostudio;print(photostudio.__version__)')-test"; DRAFT="--draft"; fi
+          NOTES=$(awk '/^## /{n++} n==1' CHANGELOG.md)
+          printf '%s\n\n%s\n' "$NOTES" "Voir docs/distribution.md : les applications ne sont pas signées numériquement (avertissements SmartScreen / Gatekeeper)." > notes.md
+          gh release create "$TAG" artefacts/* --title "PhotoStudio École ${TAG#v}" --notes-file notes.md ${DRAFT:-} --target "$GITHUB_SHA"

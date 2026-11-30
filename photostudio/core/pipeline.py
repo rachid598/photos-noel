@@ -20,8 +20,16 @@ import numpy as np
 
 from ..presets.model import PresetParams
 from .analysis import Analysis
-from .color import (LUMA, kelvin_to_rgb_gains, linear_to_oklab, linear_to_srgb,
-                    oklab_to_linear, skin_likelihood, smoothstep, tint_to_rgb_gains)
+from .color import (
+    LUMA,
+    kelvin_to_rgb_gains,
+    linear_to_oklab,
+    linear_to_srgb,
+    oklab_to_linear,
+    skin_map,
+    smoothstep,
+    tint_to_rgb_gains,
+)
 from .detail import clamp_local, denoise_lab, microcontrast, sharpen, vignette
 from .tone import apply_tone, build_tone_lut, local_tone, reconstruct_clipped
 
@@ -189,7 +197,8 @@ def develop(rgb: np.ndarray, p: DevelopParams) -> np.ndarray:
     out = apply_tone(out, lut)
 
     lab = linear_to_oklab(out)
-    skin = skin_likelihood(out, lab) * p.skin_protect
+    skin = skin_map(out) * p.skin_protect
+    del out
     a, b = lab[..., 1], lab[..., 2]
     c = np.hypot(a, b)
     f = np.ones_like(c)
@@ -263,7 +272,7 @@ def finish(rgb: np.ndarray, p: DevelopParams, subject_alpha: np.ndarray | None =
         w = None
         if subject_alpha is not None:
             w = np.clip(subject_alpha * 1.2, 0, 1).astype(np.float32)
-        skin = skin_likelihood(out, lab)
+        skin = skin_map(out)
         L0 = L
         L = microcontrast(L, p.microcontrast, (1 - 0.6 * skin) if w is None else w * (1 - 0.6 * skin))
         h, wd = L.shape

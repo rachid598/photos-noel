@@ -22,6 +22,7 @@ from ..core.pipeline import SessionStats
 from ..export.exporter import ExportSettings, check_output_dir, to_uint8
 from ..export.sheets import contact_sheets, print_sheet, save_pdf
 from ..render import PREVIEW_SIZE, PhotoEdits, Prepared, RenderSettings, StageCache, prepare, render
+from ..utils.system import recommended_workers
 
 log = logging.getLogger(__name__)
 
@@ -273,6 +274,9 @@ class BatchController(QObject):
         sources = {os.path.normcase(os.path.abspath(it["path"])) for it in items}
         sd = settings.to_dict()
         ed = es.to_dict()
+        # l'export pleine résolution est gourmand : parallélisme limité par la mémoire libre
+        mp = max((it["prepared"]["width"] * it["prepared"]["height"] / 1e6 for it in ready), default=12.0)
+        self.runner.workers = max(1, min(self.workers, recommended_workers(mp, export=True)))
         jobs = [Job(it["id"], task_export, (it["id"], it["path"], sd, it["prepared"], it["edits"], ed,
                                             str(paths[it["id"]]), sources)) for it in ready]
         self.phaseStarted.emit("export", len(jobs))

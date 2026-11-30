@@ -11,7 +11,7 @@ license = { text = "MIT" }
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.26",
-    "opencv-python-headless>=4.9",
+    "opencv-python-headless>=4.9,<5",
     "Pillow>=10.3",
     "onnxruntime>=1.17",
     "PySide6-Essentials>=6.6",

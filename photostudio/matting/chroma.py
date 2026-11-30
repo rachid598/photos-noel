@@ -136,9 +136,11 @@ def chroma_alpha(rgb_lin: np.ndarray, kind: str, tolerance: float = 0.5,
     S = max(H, W)
     hp = np.abs(d_full - gaussian(d_full, S * 0.004)) / dplate_full
     tex = np.clip((gaussian(hp, S * 0.004) - 0.03) / 0.06, 0, 1)
-    kn = max(3, int(S * 0.04)) | 1
-    near = cv2.dilate((alpha > 0.5).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kn, kn)))
-    wdet = tex * gaussian(near.astype(np.float32), kn / 6)
+    a_s = resize(alpha, *ws)
+    kn = max(3, int(max(ws) * 0.04)) | 1
+    near = cv2.dilate((a_s > 0.5).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (kn, kn)))
+    near = resize(gaussian(near.astype(np.float32), kn / 6), W, H)
+    wdet = tex * near
     alpha = alpha * (1 - wdet) + np.maximum(alpha, a_diff) * wdet
     # pixels très sombres : la mesure est peu fiable -> sujet
     dark = max3(rgb_lin) < 0.004

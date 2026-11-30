@@ -250,7 +250,8 @@ def render_background(spec: BackgroundSpec, w: int, h: int, zoom: float = 1.0,
     out.setflags(write=False)  # partagé entre threads : lecture seule
     with _LOCK:
         _BG_CACHE[key] = out
-        while len(_BG_CACHE) > 4:
+        # limite mémoire du cache (les fonds pleine résolution sont volumineux)
+        while len(_BG_CACHE) > 1 and sum(v.nbytes for v in _BG_CACHE.values()) > 300_000_000:
             _BG_CACHE.popitem(last=False)
     return out
 

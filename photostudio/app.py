@@ -24,9 +24,59 @@ def _setup_logging() -> None:
     logging.basicConfig(level=level, format="%(asctime)s %(levelname)s %(name)s : %(message)s", handlers=handlers)
 
 
+def self_test() -> int:
+    """Vérification sans interface d'une version compilée : traite un portrait
+    synthétique de bout en bout (lecture, détourage, retouche, export)."""
+    import tempfile
+    import time
+    from pathlib import Path
+
+    from . import __version__
+    from .export.exporter import ExportSettings, encode_image
+    from .matting import ai
+    from .matting.models import find_model
+    from .render import RenderSettings, prepare, render
+    from .testing.synthetic import make_portrait, save_jpeg
+
+    t0 = time.time()
+    d = Path(tempfile.mkdtemp(prefix="photostudio-selftest-"))
+    os.environ.setdefault("PHOTOSTUDIO_HOME", str(d / "home"))
+    img, _ = make_portrait(900, 1125)
+    src = d / "élève été.jpg"
+    save_jpeg(src, img)
+    s = RenderSettings()
+    s.background.background_id = "noel-lumieres"
+    p = prepare(src, d / "cache", "test", s)
+    r = render(src, p, s)
+    data, _ = encode_image(r.rgb, r.alpha, ExportSettings())
+    ok = len(data) > 10000 and r.rgb.size > 0
+    print(f"PhotoStudio École {__version__} — auto-test {'OK' if ok else 'ÉCHEC'}")
+    print(f"  modèle MODNet : {'présent' if ai.is_available() else 'ABSENT'} ; YuNet : "
+          f"{'présent' if find_model('yunet') else 'ABSENT'}")
+    print(f"  méthode de détourage : {p.method} ; visages : {len(p.faces)} ; durée : {time.time() - t0:.1f} s")
+    if os.environ.get("PHOTOSTUDIO_SELFTEST_GUI") == "1":
+        from PySide6.QtWidgets import QApplication
+
+        from .ui.main_window import MainWindow
+
+        app = QApplication.instance() or QApplication([])
+        w = MainWindow()
+        w.close()
+        app.processEvents()
+        print("  interface : OK")
+    return 0 if ok else 1
+
+
 def main(argv: list[str] | None = None) -> int:
     multiprocessing.freeze_support()
     argv = list(sys.argv if argv is None else argv)
+    if "--self-test" in argv:
+        return self_test()
+    if "--version" in argv:
+        from . import __version__
+
+        print(__version__)
+        return 0
     # Garanties hors ligne : aucune télémétrie / aucun accès réseau implicite
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("QT_ENABLE_HIGHDPI_SCALING", "1")

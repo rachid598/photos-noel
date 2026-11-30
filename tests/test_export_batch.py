@@ -271,3 +271,24 @@ def test_save_jpeg_helper(tmp_path):
     img, _ = make_portrait(100, 120)
     save_jpeg(tmp_path / "t.jpg", img)
     assert Image.open(tmp_path / "t.jpg").size == (100, 120)
+
+
+@pytest.mark.slow
+def test_import_1000_photos_project(tmp_path):
+    """Lot volumineux : import de 1 000 fichiers sans charger les images en mémoire."""
+    d = tmp_path / "lot volumineux"
+    d.mkdir()
+    sub = d / "sous-dossier"
+    sub.mkdir()
+    buf = io.BytesIO()
+    Image.new("RGB", (32, 40), (120, 90, 70)).save(buf, "JPEG")
+    data = buf.getvalue()
+    for i in range(1000):
+        ((sub if i % 2 else d) / f"élève_{i:04d}.jpg").write_bytes(data)
+    pr = Project()
+    t = time.time()
+    assert pr.add_files([d], recursive=False) == 500
+    assert pr.add_files([d], recursive=True) == 500
+    assert time.time() - t < 30
+    f = pr.save(tmp_path / "gros.psproj")
+    assert len(Project.load(f).photos) == 1000

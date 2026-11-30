@@ -108,26 +108,31 @@ def combine_hybrid(alpha_chroma: np.ndarray, alpha_ai: np.ndarray) -> np.ndarray
 
     - au cœur du sujet selon l'IA : on garde le sujet même si sa couleur
       ressemble au fond (vêtement vert) ;
-    - loin du sujet selon l'IA : on retire tout (pied de lumière, objet, autre
-      personne en arrière-plan) ;
+    - loin du sujet selon l'IA : on retire les zones pleines (pied de lumière,
+      objet, autre personne en arrière-plan), jamais les mèches fines ;
     - dans la bande de transition : alpha du chroma key (détail des cheveux).
+    Les régions (cœur, voisinage) sont grossières : calculées à résolution réduite.
     """
     H, W = alpha_ai.shape
-    k = max(3, int(max(H, W) * 0.012)) | 1
-    core = cv2.erode((alpha_ai > 0.9).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
-    k2 = max(5, int(max(H, W) * 0.035)) | 1
-    near = cv2.dilate((alpha_ai > 0.1).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k2, k2)))
+    s = min(1.0, 1024 / max(H, W))
+    sw, sh = max(1, round(W * s)), max(1, round(H * s))
+    ai_s = cv2.resize(alpha_ai, (sw, sh), interpolation=cv2.INTER_AREA)
+    ch_s = cv2.resize(alpha_chroma, (sw, sh), interpolation=cv2.INTER_AREA)
+    S = max(sw, sh)
+    k = max(3, int(S * 0.012)) | 1
+    core = cv2.erode((ai_s > 0.9).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k, k)))
+    k2 = max(5, int(S * 0.035)) | 1
+    near = cv2.dilate((ai_s > 0.1).astype(np.uint8), cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k2, k2)))
     core_f = gaussian(core.astype(np.float32), k / 3)
     far_f = 1.0 - gaussian(near.astype(np.float32), k2 / 4)
-    # on ne retire au loin que les zones « pleines » (objets), jamais les
-    # structures fines (mèches de cheveux qui dépassent de la matte IA)
-    k3 = max(3, int(max(H, W) * 0.01)) | 1
-    solid = cv2.morphologyEx((alpha_chroma > 0.5).astype(np.uint8), cv2.MORPH_OPEN,
+    k3 = max(3, int(S * 0.01)) | 1
+    solid = cv2.morphologyEx((ch_s > 0.5).astype(np.uint8), cv2.MORPH_OPEN,
                              cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k3, k3)))
     solid = cv2.dilate(solid, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (k3, k3)))
     far_f = far_f * gaussian(solid.astype(np.float32), k3 / 3)
-    a = alpha_chroma.copy()
-    a = np.maximum(a, alpha_ai * core_f)
+    core_f = cv2.resize(core_f, (W, H), interpolation=cv2.INTER_LINEAR)
+    far_f = cv2.resize(far_f, (W, H), interpolation=cv2.INTER_LINEAR)
+    a = np.maximum(alpha_chroma, alpha_ai * core_f)
     a = a * (1 - far_f) + np.minimum(a, alpha_ai) * far_f
     return np.clip(a, 0, 1).astype(np.float32)
 
