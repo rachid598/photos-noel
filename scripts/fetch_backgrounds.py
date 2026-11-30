@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Télécharge les fonds photographiques de Noël listés dans
 photostudio/resources/backgrounds/CREDITS.json (Wikimedia Commons, licences
-CC BY / CC BY-SA) et les réduit à 2 400 px. Les crédits sont affichés dans
+CC BY / CC BY-SA) et les réduit à 1 920 px. Les crédits sont affichés dans
 l'application (Aide → À propos) et dans THIRD_PARTY_NOTICES.md."""
 from __future__ import annotations
 
@@ -29,12 +29,12 @@ def main() -> int:
             print("[ok]", dest.name)
             continue
         q = urllib.parse.urlencode({"action": "query", "titles": c["titre"], "prop": "imageinfo",
-                                    "iiprop": "url", "iiurlwidth": 2400, "format": "json"})
+                                    "iiprop": "url", "iiurlwidth": 1920, "format": "json"})
         info = json.loads(_get("https://commons.wikimedia.org/w/api.php?" + q))
         ii = next(iter(info["query"]["pages"].values()))["imageinfo"][0]
         url = (ii.get("thumburl") or ii["url"]).replace("thumb.wikimedia.org", "upload.wikimedia.org").split("?")[0]
         im = ImageOps.exif_transpose(Image.open(io.BytesIO(_get(url)))).convert("RGB")
-        im.thumbnail((2400, 2400), Image.Resampling.LANCZOS)
+        im.thumbnail((1920, 1920), Image.Resampling.LANCZOS)
         im.save(dest, "JPEG", quality=88)
         print("[téléchargé]", dest.name, im.size)
         time.sleep(5)

@@ -37,7 +37,7 @@ générés par le code de l'application ; les icônes sont dessinées par le pro
 
 ### Fonds photographiques de Noël (depuis la version 1.1)
 Photographies de Wikimedia Commons sous licences **CC BY** / **CC BY-SA**,
-réduites à 2 400 px (modification). Auteur, source et licence de chaque fond :
+réduites à 1 920 px (modification). Auteur, source et licence de chaque fond :
 `photostudio/resources/backgrounds/CREDITS.json` (également affichés dans
 l'application : Aide → À propos). Les fonds CC BY-SA modifiés restent sous
 CC BY-SA.

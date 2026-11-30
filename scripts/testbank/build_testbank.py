@@ -58,7 +58,7 @@ def download_reference(entry: dict) -> Path:
     if dest.exists():
         return dest
     q = urllib.parse.urlencode({"action": "query", "titles": entry["titre"], "prop": "imageinfo",
-                                "iiprop": "url", "iiurlwidth": MAX_SIDE, "format": "json"})
+                                "iiprop": "url", "iiurlwidth": 1920, "format": "json"})
     info = json.loads(_get("https://commons.wikimedia.org/w/api.php?" + q))
     page = next(iter(info["query"]["pages"].values()))
     ii = page["imageinfo"][0]
