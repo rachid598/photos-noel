@@ -2,7 +2,7 @@
 
 Les versions publiées sur GitHub Releases sont compilées par GitHub Actions,
 chacune sur un runner de sa plateforme : `windows-latest` pour Windows x64,
-`macos-14` pour Apple Silicon et `macos-15-intel` pour Intel. Chaque binaire
+`macos-latest` (arm64) pour Apple Silicon et `macos-15-intel` pour Intel. Chaque binaire
 est vérifié par un auto-test (`--self-test`) avant publication, et un fichier
 `SHA256SUMS.txt` accompagne chaque version.
 
