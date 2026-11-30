@@ -225,6 +225,25 @@ libheif / libde265 via pi-heif (LGPL-3.0). Détails dans THIRD_PARTY_NOTICES.</p
 """
 
 
+def _credits_html() -> str:
+    """Crédits des fonds photographiques et des photos de démonstration."""
+    import json
+
+    from ..utils.paths import resource_path
+
+    parts = []
+    for sub, key, title in (("backgrounds", "fonds", "Fonds photographiques"),
+                            ("demo", "photos", "Photos de démonstration")):
+        try:
+            items = json.loads((resource_path(sub) / "CREDITS.json").read_text(encoding="utf-8"))[key]
+        except Exception:
+            continue
+        rows = "".join(f"<li>{i.get('nom') or i.get('fichier')} — {i.get('auteur', '?')} — {i.get('licence', '?')}"
+                       f"<br><small>{i.get('source', '')}</small></li>" for i in items)
+        parts.append(f"<h3>{title}</h3><ul>{rows}</ul>")
+    return "".join(parts)
+
+
 class AboutDialog(QDialog):
     def __init__(self, version: str, notices: str = "", parent=None):
         super().__init__(parent)
@@ -234,6 +253,7 @@ class AboutDialog(QDialog):
         tb = QTextBrowser()
         tb.setOpenExternalLinks(False)
         html = ABOUT_HTML.replace("<h2>PhotoStudio École</h2>", f"<h2>PhotoStudio École {version}</h2>")
+        html += _credits_html()
         if notices:
             html += "<hr><pre style='font-size:10px'>" + notices.replace("<", "&lt;") + "</pre>"
         tb.setHtml(html)

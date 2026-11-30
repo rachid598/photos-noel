@@ -32,9 +32,32 @@ l'utilisation de l'application.
 
 ## Polices et images
 
-Aucune police, image ou photographie tierce n'est incluse. Les arrière-plans
-sont générés procéduralement par le code de l'application. Les icônes sont
-dessinées par le projet (`photostudio/ui/icons.py`, `scripts/make_icons.py`).
+Aucune police tierce n'est incluse. Les arrière-plans « procéduraux » sont
+générés par le code de l'application ; les icônes sont dessinées par le projet.
+
+### Fonds photographiques de Noël (depuis la version 1.1)
+Photographies de Wikimedia Commons sous licences **CC BY** / **CC BY-SA**,
+réduites à 2 400 px (modification). Auteur, source et licence de chaque fond :
+`photostudio/resources/backgrounds/CREDITS.json` (également affichés dans
+l'application : Aide → À propos). Les fonds CC BY-SA modifiés restent sous
+CC BY-SA.
+
+### Photos de démonstration (depuis la version 1.1)
+Portraits du domaine public (NASA, U.S. Air Force, U.S. House of
+Representatives) issus de Wikimedia Commons ; liste et crédits :
+`photostudio/resources/demo/CREDITS.json`. Les variantes « fond vert » sont
+des montages réalisés par le projet.
+
+### Banque de test (dépôt uniquement, non incluse dans l'application)
+`testbank/SOURCES.json` : sources, auteurs et licences des 22 portraits de
+référence (domaine public, CC BY 4.0, CC BY-SA 4.0).
+
+## Données et modèles utilisés uniquement pour l'évaluation (non distribués)
+
+| Élément | Licence | Usage |
+|---|---|---|
+| P3M-10K (P3M-500-NP) | recherche, non commercial | mesure de la précision du détourage |
+| BiRefNet (lite, portrait) — ONNX | MIT | comparaison avec MODNet ; non embarqué (taille et mémoire) |
 
 ## Obligations LGPL
 

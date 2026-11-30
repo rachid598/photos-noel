@@ -1,0 +1,82 @@
+{
+ "description": "Fonds photographiques de Noël (Wikimedia Commons). Licences CC BY / CC BY-SA : attribution requise ; les fichiers ont été réduits à 2 400 px (modification).",
+ "fonds": [
+  {
+   "id": "noel-photo-sapin-dore",
+   "nom": "Sapin doré (photo)",
+   "categorie": "Noël (photos)",
+   "fichier": "noel-photo-sapin-dore.jpg",
+   "titre": "File:Neckarsulm - Altstadt - Marktplatz - Weihnachtsbaum defokussiert (1.4).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Neckarsulm_-_Altstadt_-_Marktplatz_-_Weihnachtsbaum_defokussiert_(1.4).jpg",
+   "auteur": "Roman Eisele",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "id": "noel-photo-bokeh-dore",
+   "nom": "Lumières dorées (photo)",
+   "categorie": "Noël (photos)",
+   "fichier": "noel-photo-bokeh-dore.jpg",
+   "titre": "File:Christmas Lights in Moscow.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Christmas_Lights_in_Moscow.jpg",
+   "auteur": "Dmitry Kalinin",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "id": "noel-photo-bokeh-sapin",
+   "nom": "Sapin scintillant (photo)",
+   "categorie": "Noël (photos)",
+   "fichier": "noel-photo-bokeh-sapin.jpg",
+   "titre": "File:Xmas lights DC.JPG",
+   "source": "https://commons.wikimedia.org/wiki/File:Xmas_lights_DC.JPG",
+   "auteur": "Jonathan McIntosh",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "id": "noel-photo-boule",
+   "nom": "Boule de Noël (photo)",
+   "categorie": "Noël (photos)",
+   "fichier": "noel-photo-boule.jpg",
+   "titre": "File:Christmas Ball - Flickr - Theo Crazzolara.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Christmas_Ball_-_Flickr_-_Theo_Crazzolara.jpg",
+   "auteur": "Theo Crazzolara",
+   "licence": "CC BY 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by/2.0"
+  },
+  {
+   "id": "noel-photo-branches",
+   "nom": "Branches illuminées (photo)",
+   "categorie": "Noël (photos)",
+   "fichier": "noel-photo-branches.jpg",
+   "titre": "File:Christmas Lights and Bokeh.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Christmas_Lights_and_Bokeh.jpg",
+   "auteur": "Thomas M Bishop",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  {
+   "id": "noel-photo-foret-neige",
+   "nom": "Forêt enneigée (photo)",
+   "categorie": "Noël (photos)",
+   "fichier": "noel-photo-foret-neige.jpg",
+   "titre": "File:Winter landscape of Carpathian forest.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Winter_landscape_of_Carpathian_forest.jpg",
+   "auteur": "AS Photography",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0"
+  },
+  {
+   "id": "noel-photo-cheminee-decoree",
+   "nom": "Cheminée décorée (photo)",
+   "categorie": "Noël (photos)",
+   "fichier": "noel-photo-cheminee-decoree.jpg",
+   "titre": "File:Fireplace, Rules restaurant (8369852029).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Fireplace,_Rules_restaurant_(8369852029).jpg",
+   "auteur": "James Petts from London, England",
+   "licence": "CC BY-SA 2.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/2.0"
+  }
+ ]
+}

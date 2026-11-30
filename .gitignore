@@ -51,3 +51,5 @@ packaging/icon.icns
 testbank/_local/
 !testbank/references/**/*.jpg
 testbank/degradees/
+!photostudio/resources/backgrounds/*.jpg
+!photostudio/resources/demo/*.jpg
