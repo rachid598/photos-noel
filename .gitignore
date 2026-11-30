@@ -49,3 +49,5 @@ packaging/icon.icns
 
 # Données de test locales non redistribuables
 testbank/_local/
+!testbank/references/**/*.jpg
+testbank/degradees/

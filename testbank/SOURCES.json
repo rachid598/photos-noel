@@ -1,0 +1,348 @@
+{
+ "description": "Banque de test PhotoStudio École : portraits de référence redistribuables (Wikimedia Commons) et variantes dégradées générées par scripts/testbank/build_testbank.py.",
+ "regles": [
+  "Seules des images dont la licence autorise explicitement la redistribution et la modification sont versionnées (domaine public, CC0, CC BY, CC BY-SA).",
+  "Les variantes dégradées d'une image CC BY-SA sont distribuées sous CC BY-SA (partage à l'identique) ; celles d'une image CC BY citent l'auteur.",
+  "Uniquement des adultes ; aucune photographie d'enfant.",
+  "Les images sont réduites à 1 600 px et leurs métadonnées EXIF ne sont pas conservées.",
+  "Droits de la personnalité : ces images servent exclusivement à tester le logiciel ; elles ne doivent pas être utilisées à des fins publicitaires."
+ ],
+ "sources_non_redistribuees": {
+  "P3M-10K (P3M-500-NP)": {
+   "usage": "précision du détourage (alpha de vérité terrain)",
+   "licence": "recherche, non commercial (https://github.com/JizhiziLi/P3M)",
+   "recuperation": "scripts/testbank/fetch_p3m.py"
+  },
+  "Pexels / Unsplash / Pixabay": {
+   "usage": "tests locaux complémentaires",
+   "licence": "licences propres à chaque service : usage gratuit, redistribution en collection interdite",
+   "recuperation": "scripts/testbank/fetch_stock.py (clé d'API personnelle)"
+  }
+ },
+ "references": [
+  {
+   "id": "ref01",
+   "categorie": "studio_fond_charge",
+   "tags": [
+    "femme"
+   ],
+   "titre": "File:Jasmin Moghbeli official portrait.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Jasmin_Moghbeli_official_portrait.jpg",
+   "auteur": "Bill Stafford",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 4800,
+   "hauteur_originale": 6000
+  },
+  {
+   "id": "ref02",
+   "categorie": "studio_fond_charge",
+   "tags": [
+    "homme"
+   ],
+   "titre": "File:Jonny Kim official portrait.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Jonny_Kim_official_portrait.jpg",
+   "auteur": "Bill Stafford",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 4800,
+   "hauteur_originale": 6000
+  },
+  {
+   "id": "ref03",
+   "categorie": "cheveux_boucles",
+   "tags": [
+    "femme"
+   ],
+   "titre": "File:Judith A. Resnik, official portrait (cropped).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Judith_A._Resnik,_official_portrait_(cropped).jpg",
+   "auteur": "NASA",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 2548,
+   "hauteur_originale": 3558
+  },
+  {
+   "id": "ref04",
+   "categorie": "cheveux_boucles",
+   "tags": [
+    "femme"
+   ],
+   "titre": "File:Laurel Clark, NASA photo portrait in blue suit.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Laurel_Clark,_NASA_photo_portrait_in_blue_suit.jpg",
+   "auteur": "NASA",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 2205,
+   "hauteur_originale": 3000
+  },
+  {
+   "id": "ref05",
+   "categorie": "peau_foncee",
+   "tags": [
+    "femme"
+   ],
+   "titre": "File:Mae Jemison - Official portrait of 1987 astronaut candidate.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Mae_Jemison_-_Official_portrait_of_1987_astronaut_candidate.jpg",
+   "auteur": "NASA",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 3684,
+   "hauteur_originale": 4605
+  },
+  {
+   "id": "ref06",
+   "categorie": "seniors",
+   "tags": [
+    "homme",
+    "fond_bleu"
+   ],
+   "titre": "File:NASA Administrator Bill Nelson Official Portrait (NHQ202105170001).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:NASA_Administrator_Bill_Nelson_Official_Portrait_(NHQ202105170001).jpg",
+   "auteur": "Bill Ingalls",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 4332,
+   "hauteur_originale": 5415
+  },
+  {
+   "id": "ref07",
+   "categorie": "difficiles",
+   "tags": [
+    "homme",
+    "animaux",
+    "peau_foncee"
+   ],
+   "titre": "File:NASA astronaut Leland D. Melvin with his dogs Jake and Scout.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:NASA_astronaut_Leland_D._Melvin_with_his_dogs_Jake_and_Scout.jpg",
+   "auteur": "Robert Markowitz",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 4000,
+   "hauteur_originale": 3200
+  },
+  {
+   "id": "ref08",
+   "categorie": "groupes",
+   "tags": [
+    "groupe",
+    "ancienne"
+   ],
+   "titre": "File:PORTRAIT - SCIENTIST-ASTRONAUT GROUP.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:PORTRAIT_-_SCIENTIST-ASTRONAUT_GROUP.jpg",
+   "auteur": "NASA",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 8180,
+   "hauteur_originale": 6466,
+   "groupe": true
+  },
+  {
+   "id": "ref09",
+   "categorie": "lunettes",
+   "tags": [
+    "homme"
+   ],
+   "titre": "File:Alex Wagner, Assistant Secretary of the Air Force.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Alex_Wagner,_Assistant_Secretary_of_the_Air_Force.jpg",
+   "auteur": "United States Department of Defense",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 1600,
+   "hauteur_originale": 2000
+  },
+  {
+   "id": "ref10",
+   "categorie": "peau_foncee",
+   "tags": [
+    "homme"
+   ],
+   "titre": "File:Colonel Rudolph Moise official AIr Force photo.JPG",
+   "source": "https://commons.wikimedia.org/wiki/File:Colonel_Rudolph_Moise_official_AIr_Force_photo.JPG",
+   "auteur": "Unknown authorUnknown author",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 2563,
+   "hauteur_originale": 3317
+  },
+  {
+   "id": "ref11",
+   "categorie": "studio_fond_uni",
+   "tags": [
+    "femme"
+   ],
+   "titre": "File:Erin C Conaton, Under Secretary of the Air Force, official portrait.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Erin_C_Conaton,_Under_Secretary_of_the_Air_Force,_official_portrait.jpg",
+   "auteur": "uncredited photographer",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 2400,
+   "hauteur_originale": 3000
+  },
+  {
+   "id": "ref12",
+   "categorie": "seniors",
+   "tags": [
+    "femme",
+    "cheveux_blancs"
+   ],
+   "titre": "File:Heather Wilson official photo (2).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Heather_Wilson_official_photo_(2).jpg",
+   "auteur": "United States Air Force/Scott M. Ash",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 2400,
+   "hauteur_originale": 3000
+  },
+  {
+   "id": "ref13",
+   "categorie": "lunettes",
+   "tags": [
+    "femme"
+   ],
+   "titre": "File:Andrea Salinas, Official Portrait, 118th Congress.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Andrea_Salinas,_Official_Portrait,_118th_Congress.jpg",
+   "auteur": "US House of Representatives",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 3360,
+   "hauteur_originale": 4200
+  },
+  {
+   "id": "ref14",
+   "categorie": "studio_fond_uni",
+   "tags": [
+    "femme"
+   ],
+   "titre": "File:Congresswoman Michelle Steel (cropped).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Congresswoman_Michelle_Steel_(cropped).jpg",
+   "auteur": "Justcommunicate",
+   "licence": "CC BY 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by/4.0",
+   "largeur_originale": 1255,
+   "hauteur_originale": 1742
+  },
+  {
+   "id": "ref15",
+   "categorie": "cheveux_boucles",
+   "tags": [
+    "femme",
+    "peau_foncee",
+    "tresses"
+   ],
+   "titre": "File:Rep. Jasmine Crockett - 118th Congress (1).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Rep._Jasmine_Crockett_-_118th_Congress_(1).jpg",
+   "auteur": "U.S. House of Representatives",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 2348,
+   "hauteur_originale": 3116
+  },
+  {
+   "id": "ref16",
+   "categorie": "lunettes",
+   "tags": [
+    "homme"
+   ],
+   "titre": "File:Jared Huffman Portrait 118 (cropped).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Jared_Huffman_Portrait_118_(cropped).jpg",
+   "auteur": "Ike Hayman, House Creative Services",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 2259,
+   "hauteur_originale": 2851
+  },
+  {
+   "id": "ref17",
+   "categorie": "seniors",
+   "tags": [
+    "homme",
+    "lunettes",
+    "peau_foncee"
+   ],
+   "titre": "File:Official photo of Sen. Sanford Bishop.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Official_photo_of_Sen._Sanford_Bishop.jpg",
+   "auteur": "House Creative Services",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 1525,
+   "hauteur_originale": 1849
+  },
+  {
+   "id": "ref18",
+   "categorie": "difficiles",
+   "tags": [
+    "homme",
+    "chemise_blanche_fond_blanc"
+   ],
+   "titre": "File:Retrato oficial de Raúl Benítez 2023.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Retrato_oficial_de_Ra%C3%BAl_Ben%C3%ADtez_2023.jpg",
+   "auteur": "Giuliano Montebruno",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "largeur_originale": 1066,
+   "hauteur_originale": 1066
+  },
+  {
+   "id": "ref19",
+   "categorie": "studio_fond_uni",
+   "tags": [
+    "homme",
+    "fond_blanc"
+   ],
+   "titre": "File:Retrato oficial de Walter Harms 2023.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Retrato_oficial_de_Walter_Harms_2023.jpg",
+   "auteur": "Giuliano Montebruno",
+   "licence": "CC BY-SA 4.0",
+   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
+   "largeur_originale": 1066,
+   "hauteur_originale": 1066
+  },
+  {
+   "id": "ref20",
+   "categorie": "interieur",
+   "tags": [
+    "femme",
+    "peau_foncee",
+    "lunettes"
+   ],
+   "titre": "File:FACES of NASA Portrait Request, Ales-cia Winsley (KSC-20231128-PH-CSH01 0004).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:FACES_of_NASA_Portrait_Request,_Ales-cia_Winsley_(KSC-20231128-PH-CSH01_0004).jpg",
+   "auteur": "NASA Kennedy Space Center / NASA/Cory S Huston",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 4480,
+   "hauteur_originale": 6390
+  },
+  {
+   "id": "ref21",
+   "categorie": "noir_et_blanc",
+   "tags": [
+    "femme",
+    "peau_foncee"
+   ],
+   "titre": "File:Mary Jackson 1979 Portrait (LRC-1979-B701 P-07085).jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Mary_Jackson_1979_Portrait_(LRC-1979-B701_P-07085).jpg",
+   "auteur": "Adam Cuerden",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 6069,
+   "hauteur_originale": 7102
+  },
+  {
+   "id": "ref22",
+   "categorie": "groupes",
+   "tags": [
+    "groupe"
+   ],
+   "titre": "File:Portrait of Gemini 7 Prime Crew Borman and Lovell DVIDS730405.jpg",
+   "source": "https://commons.wikimedia.org/wiki/File:Portrait_of_Gemini_7_Prime_Crew_Borman_and_Lovell_DVIDS730405.jpg",
+   "auteur": "Glenn Research Center",
+   "licence": "Public domain",
+   "licence_url": "",
+   "largeur_originale": 5120,
+   "hauteur_originale": 4096,
+   "groupe": true
+  }
+ ]
+}
