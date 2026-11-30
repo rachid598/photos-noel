@@ -15,7 +15,7 @@ from dataclasses import asdict, dataclass, field
 import cv2
 import numpy as np
 
-from .color import LUMA, linear_to_oklab, luminance, max3, min3, oklab_chroma_hue, skin_likelihood
+from .color import LUMA, linear_to_oklab, luminance, max3, oklab_chroma_hue, skin_likelihood
 from .filters import estimate_noise_sigma, resize_max, sharpness_metric
 
 ANALYSIS_SIZE = 768

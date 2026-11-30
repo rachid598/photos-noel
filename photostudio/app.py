@@ -38,6 +38,19 @@ def self_test() -> int:
     from .render import RenderSettings, prepare, render
     from .testing.synthetic import make_portrait, save_jpeg
 
+    # Garde réseau : toute tentative de connexion fait échouer l'auto-test.
+    import socket
+
+    attempts: list[str] = []
+
+    def _deny(*args, **_kw):
+        attempts.append(repr(args[1:] if len(args) > 1 else args))
+        raise OSError("réseau interdit pendant l'auto-test")
+
+    socket.socket.connect = _deny  # type: ignore[assignment]
+    socket.socket.connect_ex = _deny  # type: ignore[assignment]
+    socket.create_connection = _deny  # type: ignore[assignment]
+    socket.getaddrinfo = _deny  # type: ignore[assignment]
     t0 = time.time()
     d = Path(tempfile.mkdtemp(prefix="photostudio-selftest-"))
     os.environ.setdefault("PHOTOSTUDIO_HOME", str(d / "home"))
@@ -64,6 +77,10 @@ def self_test() -> int:
         w.close()
         app.processEvents()
         print("  interface : OK")
+    if attempts:
+        print(f"  ÉCHEC : {len(attempts)} tentative(s) de connexion réseau détectée(s)")
+        return 1
+    print("  réseau : aucune tentative de connexion")
     return 0 if ok else 1
 
 

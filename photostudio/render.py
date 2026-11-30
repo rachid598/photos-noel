@@ -76,7 +76,9 @@ class RenderSettings:
             s = self.background_spec
             return BackgroundSpec(s["id"], s.get("name", ""), s.get("category", ""), s["kind"],
                                   [tuple(c) for c in s.get("colors", [])], s.get("params", {}), s.get("path"))
-        for b in BUILTIN_BACKGROUNDS:
+        from .background.library import photo_backgrounds
+
+        for b in BUILTIN_BACKGROUNDS + photo_backgrounds():
             if b.id == self.background.background_id:
                 return b
         return BUILTIN_BACKGROUNDS[0]

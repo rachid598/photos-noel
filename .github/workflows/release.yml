@@ -37,6 +37,14 @@ jobs:
       - name: Compilation
         shell: pwsh
         run: ./scripts/build_windows.ps1
+      - name: Vérification hors ligne (pare-feu sortant bloqué pour l'exécutable)
+        shell: pwsh
+        run: |
+          $exe = (Resolve-Path dist\PhotoStudioEcole\PhotoStudioEcole.exe).Path
+          New-NetFirewallRule -DisplayName "PhotoStudio hors ligne" -Direction Outbound -Program $exe -Action Block | Out-Null
+          $env:QT_QPA_PLATFORM = "offscreen"; $env:PHOTOSTUDIO_SELFTEST_GUI = "1"
+          & $exe --self-test
+          if ($LASTEXITCODE -ne 0) { throw "Auto-test hors ligne en échec" }
       - uses: actions/upload-artifact@v4
         with:
           name: windows-x64
@@ -66,6 +74,10 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Compilation
         run: bash scripts/build_macos.sh
+      - name: Vérification hors ligne (bac à sable sans réseau)
+        run: |
+          QT_QPA_PLATFORM=offscreen PHOTOSTUDIO_SELFTEST_GUI=1 sandbox-exec -p '(version 1)(allow default)(deny network*)' \
+            "dist/PhotoStudio École.app/Contents/MacOS/PhotoStudioEcole" --self-test
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.artifact }}

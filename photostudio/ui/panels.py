@@ -587,7 +587,8 @@ class SettingsPanel(QWidget):
         bid = cur.data(Qt.UserRole)
         spec = self.backgrounds.get(bid)
         self.project.settings.background.background_id = bid
-        self.project.settings.background_spec = spec.to_dict() if spec.kind == "image" else None
+        custom = spec.kind == "image" and spec.category == "Personnalisés"
+        self.project.settings.background_spec = spec.to_dict() if custom else None
         self.globalChanged.emit()
 
     def select_background(self, bid: str) -> None:

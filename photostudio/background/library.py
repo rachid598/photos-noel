@@ -19,7 +19,7 @@ import numpy as np
 from ..core.color import srgb_to_linear
 from ..core.filters import gaussian, resize
 
-CATEGORIES = ["Unis", "Dégradés", "Studio texturé", "Scolaires", "Noël", "Festifs", "Personnalisés"]
+CATEGORIES = ["Unis", "Dégradés", "Studio texturé", "Scolaires", "Noël", "Noël (photos)", "Festifs", "Personnalisés"]
 
 
 @dataclass
@@ -268,6 +268,25 @@ def _render_background(spec: BackgroundSpec, w: int, h: int, zoom: float = 1.0,
     return render_spec(spec, w, h)
 
 
+def photo_backgrounds() -> list[BackgroundSpec]:
+    """Fonds photographiques embarqués (licences libres, crédits dans CREDITS.json)."""
+    import json
+
+    from ..utils.paths import resource_path
+
+    d = resource_path("backgrounds")
+    try:
+        credits = json.loads((d / "CREDITS.json").read_text(encoding="utf-8"))["fonds"]
+    except Exception:
+        return []
+    out = []
+    for c in credits:
+        f = d / c["fichier"]
+        if f.exists():
+            out.append(BackgroundSpec(c["id"], c["nom"], c.get("categorie", "Noël (photos)"), "image", path=str(f)))
+    return out
+
+
 class BackgroundLibrary:
     def __init__(self, custom_dir: Path):
         self.custom_dir = Path(custom_dir)
@@ -283,7 +302,7 @@ class BackgroundLibrary:
         return out
 
     def all(self) -> list[BackgroundSpec]:
-        return list(BUILTIN_BACKGROUNDS) + self.custom()
+        return list(BUILTIN_BACKGROUNDS) + photo_backgrounds() + self.custom()
 
     def get(self, bg_id: str) -> BackgroundSpec:
         for b in self.all():
