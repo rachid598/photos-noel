@@ -6,9 +6,13 @@ on:
   workflow_dispatch:
     inputs:
       publish:
-        description: "Publier une version GitHub (brouillon)"
+        description: "Publier la version sur GitHub Releases"
         type: boolean
         default: false
+      tag:
+        description: "Tag à créer (ex. v1.0.0) ; vide = brouillon de test"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -86,7 +90,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${GITHUB_REF_NAME}"
-          if [[ "$GITHUB_REF" != refs/tags/* ]]; then TAG="v$(python3 -c 'import photostudio;print(photostudio.__version__)')-test"; DRAFT="--draft"; fi
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            if [[ -n "${{ inputs.tag }}" ]]; then
+              TAG="${{ inputs.tag }}"
+              VERSION="v$(python3 -c 'import photostudio;print(photostudio.__version__)')"
+              [[ "$TAG" == "$VERSION" ]] || { echo "Le tag $TAG ne correspond pas à la version $VERSION"; exit 1; }
+            else
+              TAG="v$(python3 -c 'import photostudio;print(photostudio.__version__)')-test"; DRAFT="--draft"
+            fi
+          fi
           NOTES=$(awk '/^## /{n++} n==1' CHANGELOG.md)
           printf '%s\n\n%s\n' "$NOTES" "Voir docs/distribution.md : les applications ne sont pas signées numériquement (avertissements SmartScreen / Gatekeeper)." > notes.md
           gh release create "$TAG" artefacts/* --title "PhotoStudio École ${TAG#v}" --notes-file notes.md ${DRAFT:-} --target "$GITHUB_SHA"
