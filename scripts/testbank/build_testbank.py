@@ -39,13 +39,16 @@ MAX_SIDE = 1600
 TOTAL = 110
 
 
-def _get(url: str, tries: int = 6) -> bytes:
+def _get(url: str, tries: int = 8) -> bytes:
+    """Téléchargement respectueux des limites de Wikimedia (attente progressive sur 429)."""
     for i in range(tries):
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and i < tries - 1:
-                time.sleep(5 * (i + 1))
+                wait = int(e.headers.get("Retry-After") or 0) or min(300, 60 * (i + 1))
+                print(f"  limite de débit Wikimedia : nouvel essai dans {wait} s", flush=True)
+                time.sleep(wait)
                 continue
             raise
 
@@ -69,7 +72,7 @@ def download_reference(entry: dict) -> Path:
     im.thumbnail((MAX_SIDE, MAX_SIDE), Image.Resampling.LANCZOS)
     dest.parent.mkdir(parents=True, exist_ok=True)
     im.save(dest, "JPEG", quality=92)  # métadonnées non copiées (pas d'EXIF/GPS)
-    time.sleep(1.0)
+    time.sleep(5.0)
     return dest
 
 
