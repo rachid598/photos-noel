@@ -75,13 +75,20 @@ def self_test() -> int:
         app = QApplication.instance() or QApplication([])
         w = MainWindow()
         w.close()
+        w.deleteLater()
         app.processEvents()
         print("  interface : OK")
+    code = 0 if ok else 1
     if attempts:
         print(f"  ÉCHEC : {len(attempts)} tentative(s) de connexion réseau détectée(s)")
-        return 1
-    print("  réseau : aucune tentative de connexion")
-    return 0 if ok else 1
+        code = 1
+    else:
+        print("  réseau : aucune tentative de connexion")
+    # Auto-test terminé : sortie immédiate, sans dépendre de l'ordre de
+    # destruction des objets Qt/ONNX à la fin de l'interpréteur.
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -112,7 +119,13 @@ def main(argv: list[str] | None = None) -> int:
     project = next((a for a in argv[1:] if a.lower().endswith(".psproj")), None)
     win = MainWindow(project)
     win.show()
-    return app.exec()
+    code = app.exec()
+    # Le projet est déjà sauvegardé et les tâches arrêtées (closeEvent) : sortie
+    # directe, sans dépendre de l'ordre de destruction des objets Qt et ONNX
+    # (évite des plantages à la fermeture observés sous Windows et macOS).
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
 
 
 if __name__ == "__main__":

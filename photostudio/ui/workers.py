@@ -82,10 +82,15 @@ class PreviewService(QObject):
         with self._cv:
             self.cache = StageCache()
 
-    def stop(self) -> None:
+    def stop(self, timeout: float = 5.0) -> None:
+        """Arrête le service et attend la fin du calcul en cours (fermeture propre :
+        aucun signal ne doit être émis vers des objets Qt déjà détruits)."""
         with self._cv:
             self._stop = True
+            self._req = None
             self._cv.notify()
+        if self._t.is_alive() and threading.current_thread() is not self._t:
+            self._t.join(timeout)
 
     def _loop(self):
         while True:

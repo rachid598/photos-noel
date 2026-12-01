@@ -993,6 +993,12 @@ class MainWindow(QMainWindow):
             self.batch.cancel()
         self._dirty = True
         self.save_project_silent()
+        self.preview_timer.stop()
+        self.autosave.stop()
         self.preview.stop()
+        self.model.pool.clear()
+        self.model.pool.waitForDone(5000)
+        if self.batch._thread is not None:
+            self.batch._thread.join(10)
         ev.accept()
 

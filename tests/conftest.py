@@ -82,3 +82,34 @@ def _ensure_env():
 
 
 _ensure_env()
+
+
+def pytest_sessionfinish(session, exitstatus):
+    """Ferme proprement les fenêtres Qt éventuelles avant la fin de l'interpréteur."""
+    try:
+        from PySide6.QtWidgets import QApplication
+
+        app = QApplication.instance()
+        if app is not None:
+            for w in app.topLevelWidgets():
+                w.close()
+                w.deleteLater()
+            app.processEvents()
+    except Exception:
+        pass
+    _STATUS["exit"] = int(exitstatus)
+
+
+_STATUS: dict = {}
+
+
+def pytest_unconfigure(config):
+    """Sous Windows (CI), la destruction tardive de Qt peut faire échouer le
+    processus après des tests réussis : on termine avec le vrai statut, une
+    fois le résumé affiché."""
+    if os.environ.get("CI") and os.name == "nt" and "exit" in _STATUS:
+        import sys
+
+        sys.stdout.flush()
+        sys.stderr.flush()
+        os._exit(_STATUS["exit"])

@@ -63,6 +63,8 @@ def test_main_window_full_workflow(app, photo_dir, tmp_path):
     assert _wait(app, 300, lambda: not w.batch.running)
     assert len(list((tmp_path / "sortie").iterdir())) == 5
     w.close()
+    w.deleteLater()
+    app.processEvents()
 
 
 def test_demo_photos_button(app, tmp_path):
@@ -77,6 +79,8 @@ def test_demo_photos_button(app, tmp_path):
     names = {p.name for p in w.project.photos}
     assert any("fond_vert" in n for n in names)
     w.close()
+    w.deleteLater()
+    app.processEvents()
 
 
 def test_christmas_photo_backgrounds_available(app):
