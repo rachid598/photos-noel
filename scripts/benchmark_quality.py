@@ -59,7 +59,8 @@ def run_pipeline(img8: np.ndarray, preset_id: str, background: str = "original",
     from photostudio.core.analysis import Analysis
 
     issues = checks.check_prepared(Analysis.from_dict(p.analysis), p.faces, p.width, p.height)
-    issues += checks.check_matte_reliability(p)
+    if background != "original":  # comme dans l'application : seulement si le fond est remplacé
+        issues += checks.check_matte_reliability(p)
     return to_uint8(r.rgb), r.alpha, [i.code for i in issues if i.severity == "warning"], p
 
 

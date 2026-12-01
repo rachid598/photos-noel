@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from dataclasses import asdict, dataclass, field
 
 import cv2
@@ -100,6 +101,21 @@ def refine_ai(rgb_lin: np.ndarray, matte_low: np.ndarray) -> np.ndarray:
     certain = (up > 0.97) | (up < 0.03)
     certain = cv2.erode(certain.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(bool)
     ref[certain] = up[certain]
+    # Contours francs (épaules, vêtements) : la transition héritée de la basse
+    # résolution est resserrée, sauf là où l'image est texturée (cheveux, poils)
+    # pour conserver la finesse des mèches.
+    if os.environ.get("PHOTOSTUDIO_NO_TIGHT") == "1":  # comparaison (banc d'essai)
+        return ref.astype(np.float32)
+    lum = guide @ np.array([0.299, 0.587, 0.114], np.float32)
+    k = max(1, int(max(H, W) * 0.002))
+    mean = cv2.blur(lum, (2 * k + 1, 2 * k + 1))
+    var = cv2.blur(lum * lum, (2 * k + 1, 2 * k + 1)) - mean * mean
+    hp = np.abs(lum - cv2.GaussianBlur(lum, (0, 0), 1.0))
+    texture = cv2.blur(hp, (2 * k + 1, 2 * k + 1)) / (np.sqrt(np.maximum(var, 0)) + 0.02)
+    w_sharp = np.clip(1.0 - (texture - 0.15) / 0.25, 0, 1)
+    tight = np.clip((ref - 0.2) / 0.6, 0, 1)
+    tight = tight * tight * (3 - 2 * tight)
+    ref = ref * (1 - w_sharp) + tight * w_sharp
     return ref.astype(np.float32)
 
 
@@ -214,17 +230,52 @@ def compute_alpha(rgb_lin: np.ndarray, settings: MattingSettings, ai_matte: np.n
     return MattingResult(alpha, method, kind if method in ("chroma", "hybrid") else None, screen.confidence)
 
 
+def _propagate(ch: np.ndarray, mask: np.ndarray, sigmas: tuple[float, ...]) -> np.ndarray:
+    """Convolution normalisée multi-échelle : étend les valeurs de ``ch`` connues
+    sur ``mask`` vers les pixels voisins (les plus proches dominent)."""
+    out = np.zeros_like(ch)
+    filled = np.zeros_like(ch)
+    m = mask.astype(np.float32)
+    v = ch * m
+    for s in sigmas:
+        num = gaussian(v, s)
+        den = gaussian(m, s)
+        conf = np.clip(den * 6.0, 0, 1)
+        est = num / np.maximum(den, 1e-6)
+        out += (1 - filled) * conf * est
+        filled += (1 - filled) * conf
+    rest = 1 - filled
+    if (rest > 1e-3).any():
+        out += rest * float(ch[mask].mean() if mask.any() else ch.mean())
+    return out
+
+
 def estimate_foreground(rgb_lin: np.ndarray, alpha: np.ndarray) -> np.ndarray:
-    """Estimation simple de la couleur du sujet sur les bords semi-transparents
-    (retire la contamination de l'ancien fond, évite les halos). Par canal."""
+    """Couleur du sujet sur les bords semi-transparents, sans contamination de
+    l'ancien fond (supprime les liserés sombres ou clairs autour des cheveux et
+    des épaules).
+
+    - fond local B : propagé depuis les pixels de fond certains ;
+    - démélange I = αF + (1-α)B  ⇒  F = (I - (1-α)B) / α  là où α est assez grand ;
+    - pour les α faibles (mèches très fines), couleur propagée depuis le sujet.
+    Calcul canal par canal (mémoire bornée).
+    """
     H, W = alpha.shape
-    r = max(1.5, max(H, W) * 0.003)
-    a2 = alpha * alpha
-    den = np.maximum(gaussian(a2, r), 1e-4)
-    w = np.clip((0.95 - alpha) / 0.6, 0, 1)
+    S = max(H, W)
+    core = alpha > 0.95
+    bgm = alpha < 0.05
+    edge = (alpha > 0.02) & (alpha < 0.98)
+    if not edge.any() or not core.any():
+        return rgb_lin
+    a_safe = np.maximum(alpha, 0.3)
+    w_unmix = np.clip((alpha - 0.3) / 0.4, 0, 1)
+    w_replace = np.clip((0.98 - alpha) / 0.3, 0, 1)
     out = np.empty_like(rgb_lin)
     for c in range(3):
         ch = rgb_lin[..., c]
-        fg = gaussian(ch * a2, r) / den
-        out[..., c] = ch * (1 - w) + fg * w
+        b_loc = _propagate(ch, bgm, (S * 0.006, S * 0.02, S * 0.06)) if bgm.any() else np.zeros_like(ch)
+        f_prop = _propagate(ch, core, (S * 0.003, S * 0.01, S * 0.04))
+        f_unmix = np.clip((ch - (1 - alpha) * b_loc) / a_safe, 0, max(1.0, float(ch.max())))
+        f = f_prop * (1 - w_unmix) + f_unmix * w_unmix
+        out[..., c] = ch * (1 - w_replace) + f * w_replace
     return out

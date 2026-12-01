@@ -60,7 +60,13 @@ def detect_screen(rgb_lin: np.ndarray) -> ScreenInfo:
         if frac > best.confidence:
             sel = m & (k > 0.28)
             key = tuple(float(x) for x in s[sel].mean(axis=0)) if sel.any() else None
-            best = ScreenInfo(kind if frac >= 0.5 else None, frac, key)
+            # Un vrai fond d'incrustation est saturé ET uniforme (même mal éclairé,
+            # la mesure normalisée varie peu). Un ciel, un dégradé bleu ou un
+            # drapeau varient beaucoup plus : ce n'est pas un fond à incruster.
+            # (banque de test : vrais fonds CV ≤ 0,06 ; fonds photo bleus CV ≥ 0,19)
+            ks = k[sel]
+            uniform = ks.size > 0 and float(np.median(ks)) >= 0.5 and float(ks.std() / max(ks.mean(), 1e-3)) < 0.12
+            best = ScreenInfo(kind if (frac >= 0.5 and uniform) else None, frac, key)
     if best.kind is None:
         best = ScreenInfo(None, best.confidence, best.key_rgb)
     return best

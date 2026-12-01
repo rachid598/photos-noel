@@ -77,20 +77,24 @@ def download_reference(entry: dict) -> Path:
 
 
 def plan(refs: list[dict]) -> list[dict]:
-    """Répartit les dégradations : chaque type reçoit le même nombre d'images."""
+    """Paires (référence, dégradation) toutes distinctes, réparties équitablement :
+    à chaque tour, chaque référence reçoit une dégradation différente (décalage
+    circulaire), jusqu'à atteindre le total de 110 images."""
     from photostudio.testing.degrade import DEGRADATIONS
 
     kinds = list(DEGRADATIONS)
     n_var = TOTAL - len(refs)
-    items = []
-    i = 0
-    while len(items) < n_var:
-        ref = refs[i % len(refs)]
-        kind = kinds[i % len(kinds)]
-        if not (kind == "fond_vert_irregulier" and ref.get("groupe")):
+    items, seen = [], set()
+    for turn in range(len(kinds)):
+        for i, ref in enumerate(refs):
+            if len(items) >= n_var:
+                return items
+            kind = kinds[(i + turn) % len(kinds)]
+            if (ref["id"], kind) in seen or (kind == "fond_vert_irregulier" and ref.get("groupe")):
+                continue
+            seen.add((ref["id"], kind))
             seed = int(hashlib.sha1(f"{ref['id']}:{kind}".encode()).hexdigest()[:8], 16)
             items.append({"reference": ref["id"], "degradation": kind, "graine": seed})
-        i += 1
     return items
 
 
