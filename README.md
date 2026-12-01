@@ -70,6 +70,13 @@ Sous Windows : `scripts\dev_setup.ps1`. Architecture, conventions et
 compilation : [docs/developpeur.md](docs/developpeur.md). Choix techniques et
 comparaison des solutions open source : [docs/choix-techniques.md](docs/choix-techniques.md).
 
+## Qualité mesurée
+
+Rapport complet avec comparaisons visuelles : [docs/rapport-qualite-v1.1.md](docs/rapport-qualite-v1.1.md)
+(banque de test de 110 images libres, P3M-10K, comparatif MODNet / BiRefNet /
+chroma / hybride, mémoire). Pour découvrir l'application sans photo d'élève :
+**Charger les photos de démonstration**.
+
 ## Performances
 
 Benchmark reproductible sur CPU (`scripts/benchmark.py`), résultats et méthode

@@ -25,6 +25,9 @@ déjà traitées ne sont pas recalculées.
   sous-dossiers » si besoin) ;
 - ou **glissez-déposez** fichiers et dossiers dans la fenêtre.
 
+Pour essayer sans photos d'élèves : **Charger les photos de démonstration**
+(portraits libres de droits, dont deux sur fond vert).
+
 Formats acceptés : JPEG, PNG, TIFF, WebP, BMP, HEIC (iPhone). L'orientation
 des photos prises « en portrait » est corrigée automatiquement.
 
@@ -48,7 +51,9 @@ ses couleurs.
 
 ### Étape 3 — Choisir un fond
 Cliquez sur un fond. « Fond d'origine » conserve l'arrière-plan ;
-« Transparent » prépare un PNG sans fond. **Importer un fond personnalisé…**
+« Transparent » prépare un PNG sans fond. La catégorie **Noël (photos)** propose des fonds photographiques réels
+(sapin, lumières, boule de Noël, forêt enneigée, cheminée).
+**Importer un fond personnalisé…**
 ajoute votre propre image (elle est copiée, l'original n'est pas modifié).
 
 Le détourage est automatique : fond vert ou bleu détecté → incrustation
@@ -91,7 +96,9 @@ Bouton **Mode avancé** (en haut à droite) :
   teinte, contraste, ombres, hautes lumières, vibrance, saturation, netteté),
   puis « Appliquer à la sélection » ou « à tout le lot » ;
 - **Style** : objectifs du style pour tout le lot, enregistrement, import et
-  export de styles (fichiers `.json` à partager entre collègues) ;
+  export de styles (fichiers `.json` à partager entre collègues) ; **Copier le
+  style d'une photo de référence** reproduit l'ambiance (tons, couleurs)
+  d'une photo choisie, sans jamais déformer ni modifier la peau ;
 - **Détourage** : méthode, couleur du fond (avec **pipette**), tolérance,
   suppression des reflets, contours, adoucissement, protection des vêtements
   verts, **pinceaux « Conserver » et « Effacer »** pour corriger le masque ;

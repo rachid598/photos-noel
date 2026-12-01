@@ -2,6 +2,37 @@
 
 Format inspiré de « Keep a Changelog » ; versions selon SemVer.
 
+## [1.1.0] — 2026-12-01
+
+Version consacrée à la qualité photographique réelle (rapport complet :
+`docs/rapport-qualite-v1.1.md`).
+
+### Ajouté
+- Banque de test de 110 images (20 portraits Wikimedia libres + 90 variantes
+  dégradées reproductibles), `testbank/SOURCES.json`, scripts de récupération
+  P3M-10K / BiRefNet / Pexels / Unsplash / Pixabay (sans republication).
+- Bancs d'essai automatiques : précision du détourage (MODNet, BiRefNet,
+  chroma, hybride ; vitesse et RAM) et qualité de retouche (ΔE00, SSIM).
+- Planches comparatives avant/après par style, par fond et par dégradation.
+- 7 fonds photographiques de Noël (CC BY / CC BY-SA, crédits intégrés).
+- Bouton « Charger les photos de démonstration » (portraits du domaine public).
+- « Copier le style d'une photo de référence » (transfert borné, peau protégée).
+- Indicateurs de fiabilité du détourage (double passe MODNet, zones indécises,
+  désaccord chroma/IA) intégrés au contrôle qualité.
+- Auto-test des exécutables avec garde réseau ; vérification hors ligne en CI
+  (pare-feu Windows, bac à sable macOS).
+
+### Corrigé
+- Photos claires (high-key) assombries à tort ; exposition désormais
+  indépendante de la carnation (clé de scène hors peau).
+- Balance des blancs : murs gris virant au rose, dominantes fortes peu corrigées.
+- Ciel / fond bleu photographique pris pour un fond d'incrustation.
+- Liseré sombre ou clair autour du sujet après changement de fond.
+- Seuils du contrôle qualité (flou, exposition) recalibrés sur photos réelles.
+
+### Performances
+- Photo 24 Mpx : mémoire maximale 3,4 → 1,8 Go, rendu 18 → 11 s.
+
 ## [1.0.0] — 2026-11-30
 
 Première version publique.
