@@ -11,7 +11,7 @@ from ..core.filters import gaussian, resize
 
 @dataclass
 class BackgroundSettings:
-    background_id: str = "studio-gris"
+    background_id: str = "original"  # par défaut : décor réel conservé
     blur: float = 0.0  # 0..1
     zoom: float = 1.0  # 1..3
     offset_x: float = 0.0  # -1..1

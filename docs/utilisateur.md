@@ -49,7 +49,22 @@ Le curseur **Intensité** (0 à 100 %) dose l'ensemble des corrections. Chaque
 photo est analysée individuellement : le style s'adapte à son exposition et à
 ses couleurs.
 
-### Étape 3 — Choisir un fond
+### Étape 3 — Type de séance et fond
+Choisissez d'abord le **type de séance** :
+- **Photos devant un vrai décor : garder le fond** (réglage par défaut) — toile
+  décorée de Noël, studio neutre, accessoires… Le décor est conservé tel quel,
+  l'enfant est retouché dans son décor (lumière, couleurs, netteté), et le
+  cadrage « Scène entière » garde le plan large en paysage (un tirage 10×15
+  devient 15×10), centré sur l'enfant, sans jamais couper la tête. Les
+  couleurs sont harmonisées sur toute la séance (même décor = même rendu).
+- **Fond vert ou fond à remplacer** — l'enfant est détouré et placé sur le fond
+  choisi dans la liste.
+
+Conseil pour les décors réels : gardez le même éclairage et le même cadrage
+pendant toute la séance ; éloignez l'enfant de 1 m de la toile pour éviter les
+ombres portées.
+
+#### Choisir un fond (fond vert)
 Cliquez sur un fond. « Fond d'origine » conserve l'arrière-plan ;
 « Transparent » prépare un PNG sans fond. La catégorie **Noël (photos)** propose des fonds photographiques réels
 (sapin, lumières, boule de Noël, forêt enneigée, cheminée).

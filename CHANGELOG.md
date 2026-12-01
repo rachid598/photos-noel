@@ -2,6 +2,20 @@
 
 Format inspiré de « Keep a Changelog » ; versions selon SemVer.
 
+## [Non publié]
+
+### Ajouté
+- Séances **devant un vrai décor** (Noël, studio neutre) : choix « Type de
+  séance » dans le mode simple ; le fond est conservé, l'enfant retouché dans
+  son décor ; réglage par défaut des nouveaux projets.
+- Cadrage « Scène entière (décor conservé) » : plan large, orientation de la
+  photo conservée (tirages 10×15, 13×18, 15×20 en paysage), centré sur
+  l'enfant, tête toujours dans le cadre.
+
+### Modifié
+- En mode décor conservé, la matte IA est calculée en une seule passe (elle ne
+  sert qu'à pondérer l'analyse sur l'enfant) : préparation plus rapide.
+
 ## [1.1.0] — 2026-12-01
 
 Version consacrée à la qualité photographique réelle (rapport complet :

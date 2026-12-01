@@ -154,6 +154,17 @@ class SettingsPanel(QWidget):
         v.addWidget(self.intensity)
 
         v.addWidget(step_label(3, "Choisir un fond"))
+        self.session_type = QComboBox()
+        self.session_type.addItem("Photos devant un vrai décor : garder le fond", "decor")
+        self.session_type.addItem("Fond vert ou fond à remplacer", "replace")
+        self.session_type.setToolTip(
+            "Décor réel (toile décorée, accessoires de Noël…) : le fond est conservé, l'enfant est\n"
+            "retouché dans son décor et cadré en plan large.\n"
+            "Fond vert : l'enfant est détouré et placé sur le fond choisi ci-dessous.")
+        self.session_type.currentIndexChanged.connect(self._on_session_type)
+        v.addWidget(self.session_type)
+        self.decor_hint = muted("Le décor de la photo est conservé. Cadrage conseillé : « Scène entière ».")
+        v.addWidget(self.decor_hint)
         self.bg_cat = QComboBox()
         self.bg_cat.addItems(["Tous"] + CATEGORIES)
         self.bg_cat.currentIndexChanged.connect(self._fill_backgrounds)
@@ -503,6 +514,9 @@ class SettingsPanel(QWidget):
         self._loading = True
         self.fill_presets()
         self._fill_backgrounds()
+        decor = s.background.background_id == "original"
+        self.session_type.setCurrentIndex(self.session_type.findData("decor" if decor else "replace"))
+        self._sync_session_widgets(decor)
         self.intensity.setValue(s.intensity * 100)
         self.crop_mode.setCurrentIndex(max(0, self.crop_mode.findData(s.crop.mode)))
         self.crop_ratio.setCurrentIndex(max(0, self.crop_ratio.findData(s.crop.ratio)))
@@ -579,6 +593,31 @@ class SettingsPanel(QWidget):
         self.project.settings.preset = PresetParams.from_dict(p.params.to_dict())
         self.preset_desc.setText(p.description)
         self._load_preset_params(self.project.settings.preset)
+        self.globalChanged.emit()
+
+    def _sync_session_widgets(self, decor: bool) -> None:
+        self.bg_cat.setVisible(not decor)
+        self.bg_list.setVisible(not decor)
+        self.decor_hint.setVisible(decor)
+
+    def _on_session_type(self, _i):
+        decor = self.session_type.currentData() == "decor"
+        self._sync_session_widgets(decor)
+        if self._loading or not self.project:
+            return
+        s = self.project.settings
+        if decor:
+            s.background.background_id = "original"
+            s.background_spec = None
+            s.crop.mode = "scene"
+            self.crop_mode.setCurrentIndex(max(0, self.crop_mode.findData("scene")))
+        else:
+            if s.background.background_id == "original":
+                s.background.background_id = "studio-gris"
+            if s.crop.mode == "scene":
+                s.crop.mode = "bust"
+                self.crop_mode.setCurrentIndex(max(0, self.crop_mode.findData("bust")))
+            self._fill_backgrounds()
         self.globalChanged.emit()
 
     def _on_bg(self, cur, _prev):

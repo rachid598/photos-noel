@@ -176,7 +176,12 @@ def prepare(path: str | Path, cache_dir: str | Path, photo_id: str, settings: Re
     ai_matte = None
     quality = {}
     if method in ("ai", "hybrid"):
-        ai_matte, quality = ai.modnet_matte_tta(rgb)
+        if settings.spec().kind == "original":
+            # décor conservé : la matte sert seulement à pondérer l'analyse
+            # (une passe suffit, pas de contrôle de fiabilité du détourage)
+            ai_matte = ai.modnet_matte(rgb)
+        else:
+            ai_matte, quality = ai.modnet_matte_tta(rgb)
         mp = cache_dir / "mattes" / f"{photo_id}.png"
         _save_gray(mp, ai_matte)
         matte_path = str(mp)

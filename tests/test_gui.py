@@ -90,3 +90,20 @@ def test_christmas_photo_backgrounds_available(app):
     assert len(bgs) >= 5 and all(b.category == "Noël (photos)" for b in bgs)
     img = render_background(bgs[0], 200, 250)
     assert img.shape == (250, 200, 3)
+
+
+def test_session_type_switch(app):
+    from photostudio.ui.main_window import MainWindow
+
+    w = MainWindow()
+    p = w.panel
+    assert p.session_type.currentData() == "decor"
+    assert p.bg_list.isHidden() and w.project.settings.crop.mode == "scene"
+    p.session_type.setCurrentIndex(p.session_type.findData("replace"))
+    assert w.project.settings.background.background_id != "original"
+    assert w.project.settings.crop.mode == "bust" and not p.bg_list.isHidden()
+    p.session_type.setCurrentIndex(p.session_type.findData("decor"))
+    assert w.project.settings.background.background_id == "original"
+    w.close()
+    w.deleteLater()
+    app.processEvents()

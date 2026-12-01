@@ -168,3 +168,24 @@ def test_composite_respects_alpha():
     assert np.allclose(out[2, 2], bg[2, 2], atol=1e-4)
     out2 = composite(subj, a, bg, BackgroundSettings(shadow=1.0, harmonize=0, light_wrap=0))
     assert out2[42, 42, 2] < out[42, 42, 2]  # ombre douce sur le fond
+
+
+@pytest.mark.parametrize("ratio", ["original", "10x15", "13x18", "15x20", "4:5"])
+def test_scene_mode_keeps_landscape_decor_and_head(ratio):
+    """Décor réel photographié en paysage : le cadre reste en paysage, centré
+    sur l'enfant, et ne coupe jamais la tête."""
+    W, H = 3000, 2000
+    f = face(0.60, 0.20, 0.07, 0.11)
+    r = compute_crop(W, H, [f], CropSettings(mode="scene", ratio=ratio))
+    assert r.w >= r.h  # orientation paysage conservée
+    assert r.h == pytest.approx(H, rel=0.01)  # plan large : toute la hauteur du décor
+    assert r.y <= (0.20 - 0.55 * 0.11) * H + 1  # tête dans le cadre
+    cx = r.x + r.w / 2
+    assert abs(cx - min(max((0.60 + 0.035) * W, r.w / 2), W - r.w / 2)) < 2  # centré sur l'enfant
+
+
+def test_default_settings_keep_real_decor():
+    from photostudio.render import RenderSettings
+
+    s = RenderSettings()
+    assert s.background.background_id == "original" and s.crop.mode == "scene"

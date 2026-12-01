@@ -16,6 +16,7 @@ import numpy as np
 
 CROP_MODES = {
     "original": "Cadrage d'origine",
+    "scene": "Scène entière (décor conservé)",
     "face": "Portrait visage",
     "bust": "Portrait buste",
     "wide": "Portrait large",
@@ -40,8 +41,8 @@ MODE_FACE_FACTOR = {"face": 3.0, "bust": 4.3, "wide": 6.2}
 
 @dataclass
 class CropSettings:
-    mode: str = "bust"
-    ratio: str = "4:5"
+    mode: str = "scene"
+    ratio: str = "original"
     headroom: float = 0.09  # fraction de la hauteur du cadre au-dessus de la tête
 
     def to_dict(self) -> dict:
@@ -96,8 +97,9 @@ def target_ratio(settings: CropSettings, img_w: int, img_h: int, faces: list) ->
     if r is None:
         return img_w / img_h
     landscape_img = img_w > img_h * 1.05
-    # Photo de groupe en paysage : on garde l'orientation paysage
-    if landscape_img and (len(faces) >= 2 or settings.mode == "original"):
+    # Photo de groupe, scène décorée ou cadrage d'origine en paysage : on garde
+    # l'orientation paysage de la photo (un tirage 10×15 devient 15×10).
+    if landscape_img and (len(faces) >= 2 or settings.mode in ("original", "scene")):
         return 1.0 / r if r < 1 else r
     return r
 
@@ -135,6 +137,22 @@ def compute_crop(img_w: int, img_h: int, faces: list | None, settings: CropSetti
     fpx = [(f[0] * img_w, f[1] * img_h, f[2] * img_w, f[3] * img_h) for f in faces]
     if len(fpx) >= 2:
         flags.append("group")
+
+    if settings.mode == "scene":
+        # Décor réel : le plus grand cadre au format demandé, centré sur les
+        # enfants, en gardant la tête (et la marge au-dessus) dans le cadre.
+        cw, ch = _fit(img_w, img_h, r)
+        if fpx:
+            xs = [f[0] + f[2] / 2 for f in fpx]
+            cx = (min(xs) + max(xs)) / 2
+            top = min(_head_top(f, alpha_small, img_w, img_h) for f in fpx)
+            y = (img_h - ch) / 2
+            y = min(y, top - settings.headroom * ch * 0.5)
+        else:
+            flags.append("no_face")
+            cx, y = img_w / 2, (img_h - ch) / 2
+        res = _clamp(CropResult(cx - cw / 2, y, cw, ch, flags), img_w, img_h)
+        return _apply_adjust(res, adjust, img_w, img_h, r, fpx, alpha_small)
 
     if not fpx or settings.mode == "original":
         if not fpx and settings.mode != "original":
