@@ -14,7 +14,7 @@ Les références proviennent exclusivement de Wikimedia Commons sous licence
 CC0, domaine public, CC BY ou CC BY-SA : redistribution autorisée avec
 attribution (et partage à l'identique pour BY-SA — les variantes dégradées
 sont distribuées sous la même licence que leur référence).
-Chaque référence est réduite à 1 600 px de grand côté.
+Chaque référence est une vignette Wikimedia standard de 1 280 px de large.
 """
 from __future__ import annotations
 
@@ -39,14 +39,14 @@ MAX_SIDE = 1600
 TOTAL = 110
 
 
-def _get(url: str, tries: int = 8) -> bytes:
+def _get(url: str, tries: int = 3) -> bytes:
     """Téléchargement respectueux des limites de Wikimedia (attente progressive sur 429)."""
     for i in range(tries):
         try:
             return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=60).read()
         except urllib.error.HTTPError as e:
             if e.code in (429, 503) and i < tries - 1:
-                wait = int(e.headers.get("Retry-After") or 0) or min(300, 60 * (i + 1))
+                wait = min(120, int(e.headers.get("Retry-After") or 0)) or min(120, 60 * (i + 1))
                 print(f"  limite de débit Wikimedia : nouvel essai dans {wait} s", flush=True)
                 time.sleep(wait)
                 continue
@@ -58,7 +58,7 @@ def download_reference(entry: dict) -> Path:
     if dest.exists():
         return dest
     q = urllib.parse.urlencode({"action": "query", "titles": entry["titre"], "prop": "imageinfo",
-                                "iiprop": "url", "iiurlwidth": 1920, "format": "json"})
+                                "iiprop": "url", "iiurlwidth": 1280, "format": "json"})
     info = json.loads(_get("https://commons.wikimedia.org/w/api.php?" + q))
     page = next(iter(info["query"]["pages"].values()))
     ii = page["imageinfo"][0]
@@ -107,8 +107,12 @@ def main() -> int:
             if a.offline:
                 print(f"[manquant] {p}")
                 continue
-            print(f"[téléchargement] {r['titre']}")
-            p = download_reference(r)
+            print(f"[téléchargement] {r['titre']}", flush=True)
+            try:
+                p = download_reference(r)
+            except Exception as exc:  # référence indisponible pour l'instant : on continue
+                print(f"  [reporté] {r['id']} : {exc}", flush=True)
+                continue
         paths[r["id"]] = p
     refs = [r for r in refs if r["id"] in paths]
 

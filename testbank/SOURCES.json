@@ -4,7 +4,7 @@
   "Seules des images dont la licence autorise explicitement la redistribution et la modification sont versionnées (domaine public, CC0, CC BY, CC BY-SA).",
   "Les variantes dégradées d'une image CC BY-SA sont distribuées sous CC BY-SA (partage à l'identique) ; celles d'une image CC BY citent l'auteur.",
   "Uniquement des adultes ; aucune photographie d'enfant.",
-  "Les images sont réduites à 1 600 px et leurs métadonnées EXIF ne sont pas conservées.",
+  "Les images sont des vignettes de 1 280 px de large et leurs métadonnées EXIF ne sont pas conservées.",
   "Droits de la personnalité : ces images servent exclusivement à tester le logiciel ; elles ne doivent pas être utilisées à des fins publicitaires."
  ],
  "sources_non_redistribuees": {
@@ -267,36 +267,6 @@
    "licence_url": "",
    "largeur_originale": 1525,
    "hauteur_originale": 1849
-  },
-  {
-   "id": "ref18",
-   "categorie": "difficiles",
-   "tags": [
-    "homme",
-    "chemise_blanche_fond_blanc"
-   ],
-   "titre": "File:Retrato oficial de Raúl Benítez 2023.jpg",
-   "source": "https://commons.wikimedia.org/wiki/File:Retrato_oficial_de_Ra%C3%BAl_Ben%C3%ADtez_2023.jpg",
-   "auteur": "Giuliano Montebruno",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "largeur_originale": 1066,
-   "hauteur_originale": 1066
-  },
-  {
-   "id": "ref19",
-   "categorie": "studio_fond_uni",
-   "tags": [
-    "homme",
-    "fond_blanc"
-   ],
-   "titre": "File:Retrato oficial de Walter Harms 2023.jpg",
-   "source": "https://commons.wikimedia.org/wiki/File:Retrato_oficial_de_Walter_Harms_2023.jpg",
-   "auteur": "Giuliano Montebruno",
-   "licence": "CC BY-SA 4.0",
-   "licence_url": "https://creativecommons.org/licenses/by-sa/4.0",
-   "largeur_originale": 1066,
-   "hauteur_originale": 1066
   },
   {
    "id": "ref20",

@@ -1,0 +1,845 @@
+{
+ "total": 110,
+ "images": [
+  {
+   "fichier": "references/studio_fond_charge/ref01.jpg",
+   "reference": "ref01",
+   "degradation": null,
+   "categorie": "studio_fond_charge"
+  },
+  {
+   "fichier": "references/studio_fond_charge/ref02.jpg",
+   "reference": "ref02",
+   "degradation": null,
+   "categorie": "studio_fond_charge"
+  },
+  {
+   "fichier": "references/cheveux_boucles/ref03.jpg",
+   "reference": "ref03",
+   "degradation": null,
+   "categorie": "cheveux_boucles"
+  },
+  {
+   "fichier": "references/cheveux_boucles/ref04.jpg",
+   "reference": "ref04",
+   "degradation": null,
+   "categorie": "cheveux_boucles"
+  },
+  {
+   "fichier": "references/peau_foncee/ref05.jpg",
+   "reference": "ref05",
+   "degradation": null,
+   "categorie": "peau_foncee"
+  },
+  {
+   "fichier": "references/seniors/ref06.jpg",
+   "reference": "ref06",
+   "degradation": null,
+   "categorie": "seniors"
+  },
+  {
+   "fichier": "references/difficiles/ref07.jpg",
+   "reference": "ref07",
+   "degradation": null,
+   "categorie": "difficiles"
+  },
+  {
+   "fichier": "references/groupes/ref08.jpg",
+   "reference": "ref08",
+   "degradation": null,
+   "categorie": "groupes"
+  },
+  {
+   "fichier": "references/lunettes/ref09.jpg",
+   "reference": "ref09",
+   "degradation": null,
+   "categorie": "lunettes"
+  },
+  {
+   "fichier": "references/peau_foncee/ref10.jpg",
+   "reference": "ref10",
+   "degradation": null,
+   "categorie": "peau_foncee"
+  },
+  {
+   "fichier": "references/studio_fond_uni/ref11.jpg",
+   "reference": "ref11",
+   "degradation": null,
+   "categorie": "studio_fond_uni"
+  },
+  {
+   "fichier": "references/seniors/ref12.jpg",
+   "reference": "ref12",
+   "degradation": null,
+   "categorie": "seniors"
+  },
+  {
+   "fichier": "references/lunettes/ref13.jpg",
+   "reference": "ref13",
+   "degradation": null,
+   "categorie": "lunettes"
+  },
+  {
+   "fichier": "references/studio_fond_uni/ref14.jpg",
+   "reference": "ref14",
+   "degradation": null,
+   "categorie": "studio_fond_uni"
+  },
+  {
+   "fichier": "references/cheveux_boucles/ref15.jpg",
+   "reference": "ref15",
+   "degradation": null,
+   "categorie": "cheveux_boucles"
+  },
+  {
+   "fichier": "references/lunettes/ref16.jpg",
+   "reference": "ref16",
+   "degradation": null,
+   "categorie": "lunettes"
+  },
+  {
+   "fichier": "references/seniors/ref17.jpg",
+   "reference": "ref17",
+   "degradation": null,
+   "categorie": "seniors"
+  },
+  {
+   "fichier": "references/interieur/ref20.jpg",
+   "reference": "ref20",
+   "degradation": null,
+   "categorie": "interieur"
+  },
+  {
+   "fichier": "references/noir_et_blanc/ref21.jpg",
+   "reference": "ref21",
+   "degradation": null,
+   "categorie": "noir_et_blanc"
+  },
+  {
+   "fichier": "references/groupes/ref22.jpg",
+   "reference": "ref22",
+   "degradation": null,
+   "categorie": "groupes"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref01__sous_exposition.jpg",
+   "reference": "ref01",
+   "degradation": "sous_exposition",
+   "graine": 987768469,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref02__surexposition.jpg",
+   "reference": "ref02",
+   "degradation": "surexposition",
+   "graine": 321209098,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref03__balance_blancs.jpg",
+   "reference": "ref03",
+   "degradation": "balance_blancs",
+   "graine": 2129117392,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref04__bruit.jpg",
+   "reference": "ref04",
+   "degradation": "bruit",
+   "graine": 3870447429,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref05__flou.jpg",
+   "reference": "ref05",
+   "degradation": "flou",
+   "graine": 3462470531,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref06__dominante_verte.jpg",
+   "reference": "ref06",
+   "degradation": "dominante_verte",
+   "graine": 1408377323,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref07__fond_vert_irregulier.jpg",
+   "reference": "ref07",
+   "degradation": "fond_vert_irregulier",
+   "graine": 2958397692,
+   "categorie": "difficiles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref08__jpeg_excessif.jpg",
+   "reference": "ref08",
+   "degradation": "jpeg_excessif",
+   "graine": 4221961323,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref09__sous_exposition.jpg",
+   "reference": "ref09",
+   "degradation": "sous_exposition",
+   "graine": 3215842517,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref10__surexposition.jpg",
+   "reference": "ref10",
+   "degradation": "surexposition",
+   "graine": 1563285042,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref11__balance_blancs.jpg",
+   "reference": "ref11",
+   "degradation": "balance_blancs",
+   "graine": 2502862569,
+   "categorie": "studio_fond_uni",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref12__bruit.jpg",
+   "reference": "ref12",
+   "degradation": "bruit",
+   "graine": 1401316415,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref13__flou.jpg",
+   "reference": "ref13",
+   "degradation": "flou",
+   "graine": 440130682,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref14__dominante_verte.jpg",
+   "reference": "ref14",
+   "degradation": "dominante_verte",
+   "graine": 1004433126,
+   "categorie": "studio_fond_uni",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref15__fond_vert_irregulier.jpg",
+   "reference": "ref15",
+   "degradation": "fond_vert_irregulier",
+   "graine": 1002674288,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref16__jpeg_excessif.jpg",
+   "reference": "ref16",
+   "degradation": "jpeg_excessif",
+   "graine": 3184786063,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref17__sous_exposition.jpg",
+   "reference": "ref17",
+   "degradation": "sous_exposition",
+   "graine": 683587796,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref20__surexposition.jpg",
+   "reference": "ref20",
+   "degradation": "surexposition",
+   "graine": 4016631171,
+   "categorie": "interieur",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref21__balance_blancs.jpg",
+   "reference": "ref21",
+   "degradation": "balance_blancs",
+   "graine": 2657671531,
+   "categorie": "noir_et_blanc",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref22__bruit.jpg",
+   "reference": "ref22",
+   "degradation": "bruit",
+   "graine": 703599536,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref01__flou.jpg",
+   "reference": "ref01",
+   "degradation": "flou",
+   "graine": 1298527717,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref02__dominante_verte.jpg",
+   "reference": "ref02",
+   "degradation": "dominante_verte",
+   "graine": 785056635,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref03__fond_vert_irregulier.jpg",
+   "reference": "ref03",
+   "degradation": "fond_vert_irregulier",
+   "graine": 3906896412,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref04__jpeg_excessif.jpg",
+   "reference": "ref04",
+   "degradation": "jpeg_excessif",
+   "graine": 1041586750,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref05__sous_exposition.jpg",
+   "reference": "ref05",
+   "degradation": "sous_exposition",
+   "graine": 3710615378,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref06__surexposition.jpg",
+   "reference": "ref06",
+   "degradation": "surexposition",
+   "graine": 3892979741,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref07__balance_blancs.jpg",
+   "reference": "ref07",
+   "degradation": "balance_blancs",
+   "graine": 2164162099,
+   "categorie": "difficiles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref08__bruit.jpg",
+   "reference": "ref08",
+   "degradation": "bruit",
+   "graine": 1382408988,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref09__flou.jpg",
+   "reference": "ref09",
+   "degradation": "flou",
+   "graine": 4241519173,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref10__dominante_verte.jpg",
+   "reference": "ref10",
+   "degradation": "dominante_verte",
+   "graine": 3194823039,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref11__fond_vert_irregulier.jpg",
+   "reference": "ref11",
+   "degradation": "fond_vert_irregulier",
+   "graine": 152832004,
+   "categorie": "studio_fond_uni",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref12__jpeg_excessif.jpg",
+   "reference": "ref12",
+   "degradation": "jpeg_excessif",
+   "graine": 1101244866,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref13__sous_exposition.jpg",
+   "reference": "ref13",
+   "degradation": "sous_exposition",
+   "graine": 2599506939,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref14__surexposition.jpg",
+   "reference": "ref14",
+   "degradation": "surexposition",
+   "graine": 2020524497,
+   "categorie": "studio_fond_uni",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref15__balance_blancs.jpg",
+   "reference": "ref15",
+   "degradation": "balance_blancs",
+   "graine": 3035554384,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref16__bruit.jpg",
+   "reference": "ref16",
+   "degradation": "bruit",
+   "graine": 353527366,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref17__flou.jpg",
+   "reference": "ref17",
+   "degradation": "flou",
+   "graine": 3897988352,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref20__dominante_verte.jpg",
+   "reference": "ref20",
+   "degradation": "dominante_verte",
+   "graine": 4243206344,
+   "categorie": "interieur",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref21__fond_vert_irregulier.jpg",
+   "reference": "ref21",
+   "degradation": "fond_vert_irregulier",
+   "graine": 261955383,
+   "categorie": "noir_et_blanc",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref22__jpeg_excessif.jpg",
+   "reference": "ref22",
+   "degradation": "jpeg_excessif",
+   "graine": 3830858358,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref01__sous_exposition.jpg",
+   "reference": "ref01",
+   "degradation": "sous_exposition",
+   "graine": 987768469,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref02__surexposition.jpg",
+   "reference": "ref02",
+   "degradation": "surexposition",
+   "graine": 321209098,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref03__balance_blancs.jpg",
+   "reference": "ref03",
+   "degradation": "balance_blancs",
+   "graine": 2129117392,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref04__bruit.jpg",
+   "reference": "ref04",
+   "degradation": "bruit",
+   "graine": 3870447429,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref05__flou.jpg",
+   "reference": "ref05",
+   "degradation": "flou",
+   "graine": 3462470531,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref06__dominante_verte.jpg",
+   "reference": "ref06",
+   "degradation": "dominante_verte",
+   "graine": 1408377323,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref07__fond_vert_irregulier.jpg",
+   "reference": "ref07",
+   "degradation": "fond_vert_irregulier",
+   "graine": 2958397692,
+   "categorie": "difficiles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref08__jpeg_excessif.jpg",
+   "reference": "ref08",
+   "degradation": "jpeg_excessif",
+   "graine": 4221961323,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref09__sous_exposition.jpg",
+   "reference": "ref09",
+   "degradation": "sous_exposition",
+   "graine": 3215842517,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref10__surexposition.jpg",
+   "reference": "ref10",
+   "degradation": "surexposition",
+   "graine": 1563285042,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref11__balance_blancs.jpg",
+   "reference": "ref11",
+   "degradation": "balance_blancs",
+   "graine": 2502862569,
+   "categorie": "studio_fond_uni",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref12__bruit.jpg",
+   "reference": "ref12",
+   "degradation": "bruit",
+   "graine": 1401316415,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref13__flou.jpg",
+   "reference": "ref13",
+   "degradation": "flou",
+   "graine": 440130682,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref14__dominante_verte.jpg",
+   "reference": "ref14",
+   "degradation": "dominante_verte",
+   "graine": 1004433126,
+   "categorie": "studio_fond_uni",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref15__fond_vert_irregulier.jpg",
+   "reference": "ref15",
+   "degradation": "fond_vert_irregulier",
+   "graine": 1002674288,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref16__jpeg_excessif.jpg",
+   "reference": "ref16",
+   "degradation": "jpeg_excessif",
+   "graine": 3184786063,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref17__sous_exposition.jpg",
+   "reference": "ref17",
+   "degradation": "sous_exposition",
+   "graine": 683587796,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref20__surexposition.jpg",
+   "reference": "ref20",
+   "degradation": "surexposition",
+   "graine": 4016631171,
+   "categorie": "interieur",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref21__balance_blancs.jpg",
+   "reference": "ref21",
+   "degradation": "balance_blancs",
+   "graine": 2657671531,
+   "categorie": "noir_et_blanc",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref22__bruit.jpg",
+   "reference": "ref22",
+   "degradation": "bruit",
+   "graine": 703599536,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref01__flou.jpg",
+   "reference": "ref01",
+   "degradation": "flou",
+   "graine": 1298527717,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref02__dominante_verte.jpg",
+   "reference": "ref02",
+   "degradation": "dominante_verte",
+   "graine": 785056635,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref03__fond_vert_irregulier.jpg",
+   "reference": "ref03",
+   "degradation": "fond_vert_irregulier",
+   "graine": 3906896412,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref04__jpeg_excessif.jpg",
+   "reference": "ref04",
+   "degradation": "jpeg_excessif",
+   "graine": 1041586750,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref05__sous_exposition.jpg",
+   "reference": "ref05",
+   "degradation": "sous_exposition",
+   "graine": 3710615378,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref06__surexposition.jpg",
+   "reference": "ref06",
+   "degradation": "surexposition",
+   "graine": 3892979741,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref07__balance_blancs.jpg",
+   "reference": "ref07",
+   "degradation": "balance_blancs",
+   "graine": 2164162099,
+   "categorie": "difficiles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref08__bruit.jpg",
+   "reference": "ref08",
+   "degradation": "bruit",
+   "graine": 1382408988,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref09__flou.jpg",
+   "reference": "ref09",
+   "degradation": "flou",
+   "graine": 4241519173,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref10__dominante_verte.jpg",
+   "reference": "ref10",
+   "degradation": "dominante_verte",
+   "graine": 3194823039,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref11__fond_vert_irregulier.jpg",
+   "reference": "ref11",
+   "degradation": "fond_vert_irregulier",
+   "graine": 152832004,
+   "categorie": "studio_fond_uni",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref12__jpeg_excessif.jpg",
+   "reference": "ref12",
+   "degradation": "jpeg_excessif",
+   "graine": 1101244866,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref13__sous_exposition.jpg",
+   "reference": "ref13",
+   "degradation": "sous_exposition",
+   "graine": 2599506939,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref14__surexposition.jpg",
+   "reference": "ref14",
+   "degradation": "surexposition",
+   "graine": 2020524497,
+   "categorie": "studio_fond_uni",
+   "licence": "CC BY 4.0"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref15__balance_blancs.jpg",
+   "reference": "ref15",
+   "degradation": "balance_blancs",
+   "graine": 3035554384,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref16__bruit.jpg",
+   "reference": "ref16",
+   "degradation": "bruit",
+   "graine": 353527366,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref17__flou.jpg",
+   "reference": "ref17",
+   "degradation": "flou",
+   "graine": 3897988352,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref20__dominante_verte.jpg",
+   "reference": "ref20",
+   "degradation": "dominante_verte",
+   "graine": 4243206344,
+   "categorie": "interieur",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref21__fond_vert_irregulier.jpg",
+   "reference": "ref21",
+   "degradation": "fond_vert_irregulier",
+   "graine": 261955383,
+   "categorie": "noir_et_blanc",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref22__jpeg_excessif.jpg",
+   "reference": "ref22",
+   "degradation": "jpeg_excessif",
+   "graine": 3830858358,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref01__sous_exposition.jpg",
+   "reference": "ref01",
+   "degradation": "sous_exposition",
+   "graine": 987768469,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref02__surexposition.jpg",
+   "reference": "ref02",
+   "degradation": "surexposition",
+   "graine": 321209098,
+   "categorie": "studio_fond_charge",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/balance_blancs/ref03__balance_blancs.jpg",
+   "reference": "ref03",
+   "degradation": "balance_blancs",
+   "graine": 2129117392,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/bruit/ref04__bruit.jpg",
+   "reference": "ref04",
+   "degradation": "bruit",
+   "graine": 3870447429,
+   "categorie": "cheveux_boucles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/flou/ref05__flou.jpg",
+   "reference": "ref05",
+   "degradation": "flou",
+   "graine": 3462470531,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/dominante_verte/ref06__dominante_verte.jpg",
+   "reference": "ref06",
+   "degradation": "dominante_verte",
+   "graine": 1408377323,
+   "categorie": "seniors",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/fond_vert_irregulier/ref07__fond_vert_irregulier.jpg",
+   "reference": "ref07",
+   "degradation": "fond_vert_irregulier",
+   "graine": 2958397692,
+   "categorie": "difficiles",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/jpeg_excessif/ref08__jpeg_excessif.jpg",
+   "reference": "ref08",
+   "degradation": "jpeg_excessif",
+   "graine": 4221961323,
+   "categorie": "groupes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/sous_exposition/ref09__sous_exposition.jpg",
+   "reference": "ref09",
+   "degradation": "sous_exposition",
+   "graine": 3215842517,
+   "categorie": "lunettes",
+   "licence": "Public domain"
+  },
+  {
+   "fichier": "degradees/surexposition/ref10__surexposition.jpg",
+   "reference": "ref10",
+   "degradation": "surexposition",
+   "graine": 1563285042,
+   "categorie": "peau_foncee",
+   "licence": "Public domain"
+  }
+ ]
+}
