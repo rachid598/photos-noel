@@ -2,7 +2,7 @@
 
 Format inspiré de « Keep a Changelog » ; versions selon SemVer.
 
-## [Non publié]
+## [1.2.0] — 2026-12-01
 
 ### Ajouté
 - Séances **devant un vrai décor** (Noël, studio neutre) : choix « Type de
