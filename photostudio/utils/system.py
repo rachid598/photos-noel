@@ -53,3 +53,23 @@ def recommended_workers(megapixels: float = 24.0, export: bool = False) -> int:
     per_job = (megapixels * 1e6 * (60 if export else 12)) + 250e6
     by_mem = int(max(1, (available_memory() * 0.7) // per_job))
     return int(max(1, min(cores - 1 if cores > 2 else cores, by_mem, 6)))
+
+
+def hard_exit(code: int) -> None:
+    """Termine le processus immédiatement (après sauvegarde et arrêt des tâches).
+
+    Sous Windows, ``os._exit`` déclenche encore le déchargement des DLL Qt, qui
+    peut planter (violation d'accès) et transformer une sortie normale en
+    erreur : on utilise ``TerminateProcess``, qui conserve le code de sortie.
+    """
+    import sys
+
+    try:
+        sys.stdout.flush()
+        sys.stderr.flush()
+    except Exception:
+        pass
+    if sys.platform == "win32":
+        k32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        k32.TerminateProcess(k32.GetCurrentProcess(), int(code) & 0xFFFFFFFF)
+    os._exit(int(code))

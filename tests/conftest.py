@@ -108,8 +108,6 @@ def pytest_unconfigure(config):
     processus après des tests réussis : on termine avec le vrai statut, une
     fois le résumé affiché."""
     if os.environ.get("CI") and os.name == "nt" and "exit" in _STATUS:
-        import sys
+        from photostudio.utils.system import hard_exit
 
-        sys.stdout.flush()
-        sys.stderr.flush()
-        os._exit(_STATUS["exit"])
+        hard_exit(_STATUS["exit"])

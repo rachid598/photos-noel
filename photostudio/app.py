@@ -86,9 +86,9 @@ def self_test() -> int:
         print("  réseau : aucune tentative de connexion")
     # Auto-test terminé : sortie immédiate, sans dépendre de l'ordre de
     # destruction des objets Qt/ONNX à la fin de l'interpréteur.
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    from .utils.system import hard_exit
+
+    hard_exit(code)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -123,9 +123,9 @@ def main(argv: list[str] | None = None) -> int:
     # Le projet est déjà sauvegardé et les tâches arrêtées (closeEvent) : sortie
     # directe, sans dépendre de l'ordre de destruction des objets Qt et ONNX
     # (évite des plantages à la fermeture observés sous Windows et macOS).
-    sys.stdout.flush()
-    sys.stderr.flush()
-    os._exit(code)
+    from .utils.system import hard_exit
+
+    hard_exit(code)
 
 
 if __name__ == "__main__":
