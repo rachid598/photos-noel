@@ -70,6 +70,14 @@ def hard_exit(code: int) -> None:
     except Exception:
         pass
     if sys.platform == "win32":
-        k32 = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        from ctypes import wintypes
+
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)  # type: ignore[attr-defined]
+        # Types explicites : sans eux, la pseudo-poignée 64 bits du processus est
+        # tronquée à 32 bits et TerminateProcess échoue silencieusement.
+        k32.GetCurrentProcess.restype = wintypes.HANDLE
+        k32.GetCurrentProcess.argtypes = ()
+        k32.TerminateProcess.restype = wintypes.BOOL
+        k32.TerminateProcess.argtypes = (wintypes.HANDLE, wintypes.UINT)
         k32.TerminateProcess(k32.GetCurrentProcess(), int(code) & 0xFFFFFFFF)
     os._exit(int(code))
