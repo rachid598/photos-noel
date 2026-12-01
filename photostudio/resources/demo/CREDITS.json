@@ -1,0 +1,52 @@
+{
+ "photos": [
+  {
+   "fichier": "demo_01_portrait.jpg",
+   "nom": "demo_01_portrait.jpg",
+   "auteur": "uncredited photographer",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Erin_C_Conaton,_Under_Secretary_of_the_Air_Force,_official_portrait.jpg",
+   "modification": "réduction de taille"
+  },
+  {
+   "fichier": "demo_02_portrait.jpg",
+   "nom": "demo_02_portrait.jpg",
+   "auteur": "NASA",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Mae_Jemison_-_Official_portrait_of_1987_astronaut_candidate.jpg",
+   "modification": "réduction de taille"
+  },
+  {
+   "fichier": "demo_03_portrait.jpg",
+   "nom": "demo_03_portrait.jpg",
+   "auteur": "U.S. House of Representatives",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Rep._Jasmine_Crockett_-_118th_Congress_(1).jpg",
+   "modification": "réduction de taille"
+  },
+  {
+   "fichier": "demo_04_portrait.jpg",
+   "nom": "demo_04_portrait.jpg",
+   "auteur": "Bill Ingalls",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:NASA_Administrator_Bill_Nelson_Official_Portrait_(NHQ202105170001).jpg",
+   "modification": "réduction de taille"
+  },
+  {
+   "fichier": "demo_05_fond_vert.jpg",
+   "nom": "demo_05_fond_vert.jpg",
+   "auteur": "NASA",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Judith_A._Resnik,_official_portrait_(cropped).jpg",
+   "modification": "montage sur fond vert irrégulier réalisé par le projet"
+  },
+  {
+   "fichier": "demo_06_fond_vert.jpg",
+   "nom": "demo_06_fond_vert.jpg",
+   "auteur": "uncredited photographer",
+   "licence": "Public domain",
+   "source": "https://commons.wikimedia.org/wiki/File:Erin_C_Conaton,_Under_Secretary_of_the_Air_Force,_official_portrait.jpg",
+   "modification": "montage sur fond vert irrégulier réalisé par le projet"
+  }
+ ]
+}

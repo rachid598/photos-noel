@@ -63,3 +63,26 @@ def test_main_window_full_workflow(app, photo_dir, tmp_path):
     assert _wait(app, 300, lambda: not w.batch.running)
     assert len(list((tmp_path / "sortie").iterdir())) == 5
     w.close()
+
+
+def test_demo_photos_button(app, tmp_path):
+    from photostudio.demo import demo_credits
+    from photostudio.ui.main_window import MainWindow
+
+    assert len(demo_credits()) >= 4
+    assert all(c["licence"] == "Public domain" for c in demo_credits())
+    w = MainWindow()
+    w.load_demo()
+    assert len(w.project.photos) >= 4
+    names = {p.name for p in w.project.photos}
+    assert any("fond_vert" in n for n in names)
+    w.close()
+
+
+def test_christmas_photo_backgrounds_available(app):
+    from photostudio.background.library import photo_backgrounds, render_background
+
+    bgs = photo_backgrounds()
+    assert len(bgs) >= 5 and all(b.category == "Noël (photos)" for b in bgs)
+    img = render_background(bgs[0], 200, 250)
+    assert img.shape == (250, 200, 3)
