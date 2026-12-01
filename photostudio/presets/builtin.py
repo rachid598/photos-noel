@@ -21,7 +21,7 @@ BUILTIN_PRESETS: list[Preset] = [
     Preset("naturel", "Naturel",
            "Corrections minimales : exposition et couleurs justes, sans effet visible.",
            _p(contrast=0.05, shadows=0.15, highlights=0.3, vibrance=0.05, sharpen=0.45,
-              microcontrast=0.05, auto_wb=0.7, target_contrast=2.1), builtin=True),
+              microcontrast=0.05, auto_wb=0.85, target_contrast=2.1), builtin=True),
     Preset("lumineux", "Lumineux et moderne",
            "Image claire et aérée, ombres légères, couleurs fraîches.",
            _p(exposure_bias=0.25, contrast=0.05, shadows=0.4, highlights=0.45, midtones=0.18,

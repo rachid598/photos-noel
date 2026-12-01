@@ -91,14 +91,22 @@ def main() -> int:
     from photostudio.matting.engine import MattingSettings, compute_alpha
     from photostudio.testing.degrade import DEGRADATIONS, degrade
 
-    rows = []
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    partial = out / f"qualite_{a.source}.partiel.jsonl"  # reprise possible après interruption
+    rows = [json.loads(line) for line in partial.read_text(encoding="utf-8").splitlines()] if partial.exists() else []
+    done = {(r["reference"], r["degradation"]) for r in rows}
     t0 = time.time()
     for ref_id, ref8, gt in references(a.source, a.n):
+        if all((ref_id, k) in done for k in DEGRADATIONS):
+            continue
         alpha = gt
         if alpha is None:
             alpha = compute_alpha(srgb_to_linear(ref8 / 255.0), MattingSettings(mode="ai")).alpha
         for kind in DEGRADATIONS:
-            seed = abs(hash((ref_id, kind))) % (2 ** 31)
+            if (ref_id, kind) in done:
+                continue
+            seed = int.from_bytes(f"{ref_id}:{kind}".encode()[:8].ljust(8, b"_"), "little") % (2 ** 31)
             deg = degrade(ref8, kind, seed, alpha)
             green = kind == "fond_vert_irregulier"
             out8, out_a, flags, prep = run_pipeline(deg, a.preset, "transparent" if green else "original")
@@ -114,11 +122,11 @@ def main() -> int:
                 row["avant"] = retouch_metrics(deg, ref8)
                 row["apres"] = retouch_metrics(out8, ref8)
             rows.append(row)
+            with open(partial, "a", encoding="utf-8") as fh:
+                fh.write(json.dumps(row, ensure_ascii=False) + "\n")
             print(f"{ref_id:>14} {kind:<22} ΔE00 {row['avant']['delta_e00']:6.2f} → {row['apres']['delta_e00']:6.2f}"
                   f"  SSIM {row['avant']['ssim']:.3f} → {row['apres']['ssim']:.3f}  QC {','.join(flags) or '-'}",
                   flush=True)
-    out = Path(a.out)
-    out.mkdir(parents=True, exist_ok=True)
     (out / f"qualite_{a.source}.json").write_text(json.dumps(rows, indent=1, ensure_ascii=False), encoding="utf-8")
     lines = [f"Source : {a.source} — {len({r['reference'] for r in rows})} références — style « {a.preset} » — "
              f"{time.time() - t0:.0f} s", "",

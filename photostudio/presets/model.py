@@ -33,7 +33,7 @@ class PresetParams:
     auto_exposure: float = 0.9  # 0..1 force de la correction automatique
     exposure_bias: float = 0.0  # IL ajoutés
     # Balance des blancs
-    auto_wb: float = 0.75
+    auto_wb: float = 0.9  # v1.1 : estimation fiabilisée, appliquée plus franchement
     warmth: float = 0.0  # -1..1
     tint: float = 0.0  # -1..1
     # Tonalité
